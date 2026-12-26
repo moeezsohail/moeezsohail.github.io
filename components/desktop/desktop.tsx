@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  Suspense,
   useEffect,
-  useMemo,
   useReducer,
   useRef,
   useState,
@@ -32,19 +32,32 @@ function watchWidth(onChange: () => void) {
   return () => query.removeEventListener('change', onChange);
 }
 
-let arrivedAt: string | undefined;
-const arrivalAddress = () => (arrivedAt ??= window.location.href);
-const never = () => () => {};
-
 /** The film and second named by a link such as /films/<id>/?t=12. */
 function readCue(href: string) {
-  if (!href) return undefined;
   const url = new URL(href, 'http://site');
   const film = parseRoute(url.pathname);
-  const time = Number(url.searchParams.get('t'));
-  return film?.app === 'films' && film.item && time > 0
+  const t = url.searchParams.get('t');
+  const time = Number(t);
+  return film?.app === 'films' && film.item && t !== null && time >= 0
     ? { film: film.item, time }
     : undefined;
+}
+
+/**
+ * Reports the moment the address names, including after Back and Forward, which
+ * can change the query alone. Needs a Suspense boundary in a static export.
+ */
+function AddressCue({
+  onCue
+}: {
+  onCue: (cue: ReturnType<typeof readCue>) => void;
+}) {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  useEffect(() => {
+    onCue(readCue(`${pathname}?${query}`));
+  }, [pathname, query, onCue]);
+  return null;
 }
 
 export function Desktop({ children }: { children: React.ReactNode }) {
@@ -55,12 +68,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const [seenPath, setSeenPath] = useState(pathname);
   const [backdrop, setBackdrop] = useState(0);
   const [palette, setPalette] = useState(false);
-  // A moment in a film, named by the address the visit began at or by a search
-  // result. Read after hydration, so the prerendered page still matches.
-  const arrived = useSyncExternalStore(never, arrivalAddress, () => '');
-  const arrivalCue = useMemo(() => readCue(arrived), [arrived]);
-  const [pickedCue, setCue] = useState<ReturnType<typeof readCue> | null>();
-  const cue = pickedCue === undefined ? arrivalCue : (pickedCue ?? undefined);
+  // A moment in a film, named by the address or by a search result.
+  const [cue, setCue] = useState<ReturnType<typeof readCue>>();
   const [scrolled, setScrolled] = useState(false);
   const moveFocusTo = useRef<AppId | null>(null);
 
@@ -92,7 +101,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
     const target = parseRoute(new URL(url, window.location.origin).pathname);
     if (!target) return;
     moveFocusTo.current = target.app;
-    setCue(readCue(url) ?? null);
+    // Set here too: choosing the current address again must seek again.
+    setCue(readCue(url));
     go(url);
     if (!window.matchMedia(wideQuery).matches) window.scrollTo(0, 0);
   };
@@ -218,6 +228,10 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       data-home={home || undefined}
       data-scrolled={scrolled || undefined}
     >
+      <Suspense>
+        <AddressCue onCue={setCue} />
+      </Suspense>
+
       <a className="skip-link" href="#content">
         Skip to content
       </a>

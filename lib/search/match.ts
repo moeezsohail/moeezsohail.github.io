@@ -143,7 +143,7 @@ export function search(entries: SearchEntry[], query: string): SearchResult[] {
       type: entry.type,
       title: entry.title,
       context: entry.context,
-      url: time ? `${entry.url}?t=${time}` : entry.url,
+      url: time === undefined ? entry.url : `${entry.url}?t=${time}`,
       ...(time !== undefined && { time }),
       ...(cue
         ? { snippet: `${clock(cue.start)} · ${excerpt(cue.text, terms)}` }

@@ -58,6 +58,8 @@ test('a caption match links to its moment', () => {
   const [result] = search([film], 'waterfall');
   assert.equal(result.url, '/films/a/?t=65');
   assert.equal(result.snippet, '1:05 · The waterfall');
+  // The first moment is still named, so an open film goes back to it.
+  assert.equal(search([film], 'opening')[0].url, '/films/a/?t=0');
   // A title match opens the film from the start.
   assert.equal(search([film], 'film')[0].url, '/films/a/');
 });

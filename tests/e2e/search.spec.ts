@@ -69,6 +69,24 @@ test('a caption match starts the film at that moment', async ({ page }) => {
     .toBeGreaterThan(6);
 });
 
+test('Back, Forward and a first-moment match move the film', async ({
+  page
+}) => {
+  await open(page, '/');
+  const clock = page.locator('.player-clock');
+  await find(page, 'zoom over drawn hills');
+  await options(page).filter({ hasText: '0:06' }).click();
+  await expect(clock).toContainText('0:06 /');
+  await find(page, 'clip is silent');
+  await options(page).filter({ hasText: '0:00' }).click();
+  await expect(page).toHaveURL('/films/film-ridge-pass/?t=0');
+  await expect(clock).toContainText('0:00 /');
+  await page.goBack();
+  await expect(clock).toContainText('0:06 /');
+  await page.goForward();
+  await expect(clock).toContainText('0:00 /');
+});
+
 test('a link to a moment works when loaded directly', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
