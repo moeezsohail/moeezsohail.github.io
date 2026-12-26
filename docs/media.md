@@ -39,7 +39,7 @@ Keep it outside this repository, with a `media.json` listing each file:
 
 - `collection` is `photos`, `wallpapers`, `projects` or `films`.
 - Project previews are matched by id: `project-humza-prints`,
-  `project-tripsova`, `project-cvent`.
+  `project-tripsova`, `project-pomostep`, `project-cvent`.
 - Every film must say whether it has `speech`. With speech, a WebVTT file is
   required. Notes, styles, cue settings and markup are stripped from it.
 - Everything listed (titles, alt text, captions) becomes public.
