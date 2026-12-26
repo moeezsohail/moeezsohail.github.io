@@ -554,3 +554,47 @@ test('a weak tag from a compressed response still matches on write', async () =>
   await remote.put('_index/published.json', '{}', { type: 'x', etag });
   assert.equal(sent[1].headers.get('If-Match'), '"abc"');
 });
+
+test('showcase films keep their audio and get a rendition per screen', async () => {
+  const dir = await folder([
+    { ...film, id: 'short', speech: false, showcase: true, posterAt: 0.5 }
+  ]);
+  const media = join(dir, 'clip.mp4');
+  execFileSync('ffmpeg', [
+    ...['-loglevel', 'error', '-y'],
+    ...['-f', 'lavfi', '-i', 'testsrc2=s=1920x1080:r=24000/1001:d=1'],
+    ...['-f', 'lavfi', '-i', 'sine=duration=1', '-c:a', 'aac'],
+    ...['-timecode', '01:00:00:00', media]
+  ]);
+  const { assets, files } = await plan(readDraft(dir), join(root, 'showcase'));
+  const [asset] = assets;
+  assert.deepEqual(
+    asset.sources.map((s) => [s.src.split('/').at(-1), s.type, s.media]),
+    [
+      ['720p.mp4', 'video/mp4', '(max-width: 767px)'],
+      ['1080p.mp4', 'video/mp4', undefined]
+    ]
+  );
+  assert.deepEqual([asset.width, asset.height], [1920, 1080]);
+
+  const audio = (path) =>
+    String(
+      execFileSync('ffmpeg', [
+        ...['-v', 'error', '-i', path, '-map', '0:a'],
+        ...['-c', 'copy', '-f', 'md5', '-']
+      ])
+    );
+  for (const { src } of asset.sources) {
+    const path = join(root, 'showcase', src);
+    assert.equal(audio(path), audio(media));
+    const body = files.find((f) => f.key === src).body;
+    assert.ok(body.indexOf('moov') < body.indexOf('mdat'), 'fast start');
+  }
+});
+
+test('refuses film-only settings on photos', async () => {
+  for (const extra of [{ showcase: true }, { posterAt: 1 }]) {
+    const dir = await folder([{ ...photo, ...extra }]);
+    assert.throws(() => readDraft(dir), /are for films/);
+  }
+});

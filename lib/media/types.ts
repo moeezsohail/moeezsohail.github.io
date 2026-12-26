@@ -25,7 +25,12 @@ export type VideoAsset = Base & {
   width: number;
   height: number;
   poster: string;
-  sources: { src: string; type: 'video/webm' | 'video/mp4' }[];
+  sources: {
+    src: string;
+    type: 'video/webm' | 'video/mp4';
+    /** Media query limiting which screens use this rendition. */
+    media?: string;
+  }[];
   chapters: { title: string; start: number }[];
   /** True when the film contains speech, which then requires captions. */
   speech: boolean;

@@ -422,3 +422,51 @@ test('metadata uses the custom domain on every route', async ({
   expect(sitemap).toContain('https://moeezsohail.com/films/film-ridge-pass/');
   expect(sitemap).not.toContain('github.io');
 });
+
+test.describe('film showcase', () => {
+  test('no video is fetched until the viewer presses play', async ({
+    page
+  }) => {
+    const fetched: string[] = [];
+    page.on('request', (request) => {
+      if (/\.(mp4|webm)$/.test(request.url())) fetched.push(request.url());
+    });
+    await open(page, '/films/');
+    await page.waitForLoadState('networkidle');
+    expect(fetched).toEqual([]);
+    const cover = page.getByRole('button', { name: /^Play Ridge pass/ });
+    await cover.click();
+    await expect(cover).toHaveCount(0);
+    await expect.poll(() => fetched.length).toBeGreaterThan(0);
+  });
+
+  test('sound can be muted and restored', async ({ page }) => {
+    await open(page, '/films/');
+    const muted = () =>
+      page.locator('video').evaluate((v: HTMLVideoElement) => v.muted);
+    const mute = page.getByRole('button', { name: 'Mute' });
+    await mute.click();
+    await expect.poll(muted).toBe(true);
+    await expect(mute).toHaveAttribute('aria-pressed', 'true');
+    await mute.click();
+    await expect.poll(muted).toBe(false);
+  });
+
+  test('a film that cannot load says so and can be retried', async ({
+    page
+  }) => {
+    await page.route(/\.(mp4|webm)$/, (route) => route.abort());
+    await open(page, '/films/');
+    await page.getByRole('button', { name: /^Play Ridge pass/ }).click();
+    const error = page.locator('.player-error');
+    await expect(error).toContainText('couldn’t be played');
+    await page.unroute(/\.(mp4|webm)$/);
+    await error.getByRole('button', { name: 'Try again' }).click();
+    await expect(error).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.locator('video').evaluate((v: HTMLVideoElement) => v.paused)
+      )
+      .toBe(false);
+  });
+});

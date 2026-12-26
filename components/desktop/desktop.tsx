@@ -12,6 +12,7 @@ import {
 import { type AppId, appPath, apps, navApps, parseRoute } from '@/lib/apps';
 import { intro, person } from '@/lib/content';
 import {
+  films,
   hasPlaceholders,
   largest,
   photos,
@@ -235,6 +236,25 @@ export function Desktop({ children }: { children: React.ReactNode }) {
         )}
         {home && (
           <div className="home-feed">
+            {films[0] && (
+              <>
+                <h2>Film</h2>
+                <Link href={appPath('films', films[0].id)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={films[0].poster}
+                    alt=""
+                    width={films[0].width}
+                    height={films[0].height}
+                    loading="lazy"
+                  />
+                  <span>
+                    {films[0].title}
+                    {films[0].placeholder && ' (placeholder)'}
+                  </span>
+                </Link>
+              </>
+            )}
             <h2>Recent photos</h2>
             {photos.slice(0, 2).map((photo) => (
               <Link key={photo.id} href={appPath('photos', photo.id)}>

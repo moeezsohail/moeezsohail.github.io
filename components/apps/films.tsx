@@ -19,24 +19,26 @@ export function FilmsApp({
     <div className="films">
       <FilmPlayer key={film.id} film={film} active={active} />
       <div className="film-info">
-        <div>
+        <div className="film-heading">
           <h2 className="title">{film.title}</h2>
           <p>{film.caption}</p>
         </div>
-        <ul className="row" aria-label="Films">
-          {films.map((entry) => (
-            <li key={entry.id}>
-              <Link
-                href={appPath('films', entry.id)}
-                className="player-button"
-                aria-current={entry.id === film.id ? 'true' : undefined}
-                scroll={false}
-              >
-                {entry.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {films.length > 1 && (
+          <ul className="row" aria-label="Films">
+            {films.map((entry) => (
+              <li key={entry.id}>
+                <Link
+                  href={appPath('films', entry.id)}
+                  className="player-button"
+                  aria-current={entry.id === film.id ? 'true' : undefined}
+                  scroll={false}
+                >
+                  {entry.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

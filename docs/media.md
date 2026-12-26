@@ -59,6 +59,16 @@ faces, plates, addresses and screens yourself.
 Object keys are `v1/<id>/<hash of the file>/<variant>`. A changed file gets a new
 key, so responses can be cached forever.
 
+## Showcase films
+
+Add `"showcase": true` to a film whose picture and sound matter. It is published
+as H.264 only: 720p for screens under 768 px and 1080p for larger ones, at the
+source frame rate, with AAC audio copied unchanged. `"posterAt": 35.5` picks the
+poster frame by time in seconds, for any film (default: the first frame).
+
+The `alt`, `caption` and soundtrack become public. Clear the rights to any music
+before uploading to staging or production.
+
 ## Commands
 
 ```bash
