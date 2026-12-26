@@ -15,6 +15,16 @@ export const metadata: Metadata = {
     template: `%s — ${person.name}`
   },
   description: intro.copy,
+  // Stops iOS browsers turning captions such as place names into links to a
+  // guessed map pin. Real links are written as anchors.
+  formatDetection: {
+    address: false,
+    date: false,
+    email: false,
+    telephone: false
+  },
+  // Chrome on iOS also has its own detector.
+  other: { chrome: 'nointentdetection' },
   icons: {
     icon: [
       {

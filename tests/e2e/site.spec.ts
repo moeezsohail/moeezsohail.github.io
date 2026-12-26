@@ -516,3 +516,15 @@ test.describe('film showcase', () => {
     );
   });
 });
+
+test('browsers are told not to turn captions into links', async ({ page }) => {
+  await open(page, '/photos/');
+  await expect(page.locator('meta[name="format-detection"]')).toHaveAttribute(
+    'content',
+    /address=no/
+  );
+  await expect(page.locator('meta[name="chrome"]')).toHaveAttribute(
+    'content',
+    'nointentdetection'
+  );
+});
