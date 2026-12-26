@@ -1,11 +1,12 @@
 import { films, photos } from './media';
+import { projects } from './projects';
 
 export const apps = [
-  { id: 'photos', label: 'Photos' },
-  { id: 'films', label: 'Films' },
   { id: 'projects', label: 'Projects' },
   { id: 'about', label: 'About' },
-  { id: 'resume', label: 'Résumé' }
+  { id: 'resume', label: 'Résumé' },
+  { id: 'photos', label: 'Photos' },
+  { id: 'films', label: 'Films' }
 ] as const;
 
 export type AppId = (typeof apps)[number]['id'];
@@ -25,6 +26,13 @@ export function parseRoute(pathname: string): Route | null {
   const app = apps.find((candidate) => candidate.id === first)?.id;
   if (!app || extra) return null;
   if (!item) return { app };
-  const items = app === 'photos' ? photos : app === 'films' ? films : [];
-  return items.some((asset) => asset.id === item) ? { app, item } : null;
+  const ids =
+    app === 'photos'
+      ? photos.map((photo) => photo.id)
+      : app === 'films'
+        ? films.map((film) => film.id)
+        : app === 'projects'
+          ? projects.map((project) => project.slug)
+          : [];
+  return ids.includes(item) ? { app, item } : null;
 }

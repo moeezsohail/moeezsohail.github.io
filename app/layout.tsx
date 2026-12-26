@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Gelasio, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 import { Desktop } from '@/components/desktop/desktop';
-import { intro, person } from '@/lib/content';
+import { person } from '@/lib/content';
 import './globals.css';
 
 const serif = Gelasio({ variable: '--font-serif', subsets: ['latin'] });
@@ -11,10 +11,10 @@ const mono = JetBrains_Mono({ variable: '--font-mono', subsets: ['latin'] });
 export const metadata: Metadata = {
   metadataBase: new URL(person.links.site),
   title: {
-    default: `${person.name} — Software Engineer & Photographer`,
+    default: `${person.name} — ${person.title}`,
     template: `%s — ${person.name}`
   },
-  description: intro.copy,
+  description: person.tagline,
   // Stops iOS browsers turning captions such as place names into links to a
   // guessed map pin. Real links are written as anchors.
   formatDetection: {

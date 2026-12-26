@@ -1,52 +1,88 @@
 'use client';
 
-import { education, experience, person, skills } from '@/lib/content';
+import {
+  education,
+  experience,
+  person,
+  resumeProjects,
+  skills
+} from '@/lib/content';
 
+export const resumePdf = '/Moeez-Sohail-Resume.pdf';
+const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+
+// Also the source of the PDF: `pnpm resume:pdf` prints this page.
 export function ResumeApp() {
   return (
-    <div className="pad stack reading resume">
-      <div className="row between">
-        <div>
-          <div className="row">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/ms-editorial-mark-light.svg"
-              alt=""
-              width={22}
-              height={22}
-            />
-            <h2 className="title">{person.name}</h2>
-          </div>
-          <p>
-            {person.location} ·{' '}
-            <a href={`mailto:${person.email}`}>{person.email}</a>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="button no-print"
-          onClick={() => window.print()}
-        >
-          Print or save as PDF
+    <div className="pad resume">
+      <div className="row no-print">
+        <a className="button button-primary" href={resumePdf} download>
+          Download PDF
+        </a>
+        <button type="button" className="button" onClick={() => window.print()}>
+          Print
         </button>
       </div>
+      <header>
+        <h2 className="resume-name">{person.name}</h2>
+        <p className="resume-role">
+          Backend-focused Full-Stack Software Engineer
+        </p>
+        <p className="resume-location">{person.location}</p>
+        <ul className="resume-contact">
+          <li>
+            <a href={`mailto:${person.email}`}>{person.email}</a>
+          </li>
+          {[person.links.site, person.links.github, person.links.linkedin].map(
+            (url) => (
+              <li key={url}>
+                <a href={url}>{short(url)}</a>
+              </li>
+            )
+          )}
+        </ul>
+      </header>
       <section>
         <h2 className="section-title">Experience</h2>
         {experience.map((job) => (
-          <article className="job" key={job.role + job.company}>
+          <article className="job" key={job.role}>
             <div className="row between">
-              <h3>{job.role}</h3>
-              <span className="muted">{job.range}</span>
+              <h3>
+                {job.role}, {job.company}
+              </h3>
+              <span className="muted">
+                {job.range} · {job.location}
+              </span>
             </div>
-            <p className="job-company">
-              {job.company} · {job.location}
-            </p>
             <ul className="bullets">
               {job.highlights.map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
           </article>
+        ))}
+      </section>
+      <section>
+        <h2 className="section-title">Selected independent projects</h2>
+        {resumeProjects.map((project) => (
+          <article className="job" key={project.name}>
+            <h3>
+              {project.name} <span className="muted">{project.stack}</span>
+            </h3>
+            <ul className="bullets">
+              {project.highlights.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </section>
+      <section>
+        <h2 className="section-title">Technical skills</h2>
+        {skills.map((group) => (
+          <p key={group.label}>
+            <strong>{group.label}:</strong> {group.items.join(', ')}
+          </p>
         ))}
       </section>
       <section>
@@ -58,14 +94,7 @@ export function ResumeApp() {
           <span className="muted">{education.years}</span>
         </div>
         <p>{education.detail}</p>
-      </section>
-      <section>
-        <h2 className="section-title">Skills</h2>
-        {skills.groups.map((group) => (
-          <p key={group.label}>
-            <strong>{group.label}:</strong> {group.items.join(', ')}
-          </p>
-        ))}
+        <p>{education.teaching}</p>
       </section>
     </div>
   );

@@ -1,7 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { about, intro, person } from '@/lib/content';
+import { appPath } from '@/lib/apps';
+import { about, person } from '@/lib/content';
 
 export function AboutApp() {
   const [status, setStatus] = useState('');
@@ -24,13 +26,40 @@ export function AboutApp() {
         />
         <div>
           <h2 className="title">{person.name}</h2>
-          <p>{intro.roleLine}</p>
+          <p>{person.title}</p>
           <p className="muted">{person.location}</p>
         </div>
       </div>
+      <p className="about-lead">{about.lead}</p>
       {about.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      <section>
+        <h2 className="section-title">What I care about</h2>
+        <ul className="bullets">
+          {about.principles.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+      <section className="stack">
+        <h2 className="section-title">AI-native engineering</h2>
+        {about.ai.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </section>
+      <section className="stack">
+        <h2 className="section-title">Outside software</h2>
+        <p>{about.outside}</p>
+        <div className="row">
+          <Link className="button" href={appPath('projects')} scroll={false}>
+            See my projects
+          </Link>
+          <Link className="button" href={appPath('photos')} scroll={false}>
+            See my photos
+          </Link>
+        </div>
+      </section>
       <div className="row">
         <button type="button" className="button button-primary" onClick={copy}>
           Copy email

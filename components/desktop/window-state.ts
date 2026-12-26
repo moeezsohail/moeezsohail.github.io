@@ -8,6 +8,8 @@ export type WindowState = {
   offsets: Partial<Record<AppId, { x: number; y: number }>>;
   /** Last film chosen, kept while the URL points elsewhere. */
   film?: string;
+  /** Open case study, kept while another window is in front. */
+  project?: string;
 };
 
 export type Action =
@@ -38,6 +40,7 @@ export function reduce(state: WindowState, action: Action): WindowState {
       if (!action.route) return { ...state, minimized: [...state.order] };
       const { app, item } = action.route;
       const next = reduce(state, { type: 'open', app });
+      if (app === 'projects') return { ...next, project: item };
       return app === 'films' && item ? { ...next, film: item } : next;
     }
     case 'open': {
