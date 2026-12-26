@@ -893,6 +893,15 @@ button {
   .player-bar input.player-volume {
     display: none;
   }
+  /* Caption and controls take their own rows, with room for two lines of
+     caption, so Previous and Next stay put from photo to photo. */
+  .lightbox-stage + .lightbox-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lightbox-stage + .lightbox-bar p {
+    min-height: 2lh;
+  }
   /* The scrubber takes its own row so the buttons stay together. */
   .player-bar input[aria-label='Playback position'] {
     order: -1;
