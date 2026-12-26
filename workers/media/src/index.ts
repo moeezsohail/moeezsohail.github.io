@@ -153,7 +153,8 @@ async function serve(
   const range = request.headers.get('Range');
   const condition = request.headers.get('If-None-Match');
 
-  if (request.method === 'GET') {
+  // The edge cache cannot weigh If-Range, so those requests go to the bucket.
+  if (request.method === 'GET' && !(range && request.headers.has('If-Range'))) {
     const lookup = new Headers();
     if (range) lookup.set('Range', range);
     if (condition) lookup.set('If-None-Match', condition);

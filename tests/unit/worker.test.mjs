@@ -172,3 +172,19 @@ test('production allows only the live site and cannot bypass the Worker', () => 
     assert.equal(env.cache, undefined);
   }
 });
+
+test('honours If-Range once the object is cached', async () => {
+  const first = await get(FILM);
+  await first.arrayBuffer();
+  const current = first.headers.get('etag');
+  for (const [validator, status, text] of [
+    ['"stale"', 200, body],
+    [current, 206, '23']
+  ]) {
+    const response = await get(FILM, {
+      headers: { Range: 'bytes=2-3', 'If-Range': validator }
+    });
+    assert.equal(response.status, status);
+    assert.equal(await response.text(), text);
+  }
+});
