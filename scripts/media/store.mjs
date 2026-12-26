@@ -69,7 +69,9 @@ export function s3Store(
       if (!response.ok) throw failed('GET', key, response);
       return {
         text: await response.text(),
-        etag: response.headers.get('ETag')
+        // R2 marks the tag weak when it compresses the response, then refuses
+        // that form in If-Match. The tag itself is unchanged.
+        etag: response.headers.get('ETag')?.replace(/^W\//, '')
       };
     },
     async put(key, body, { type, etag, create } = {}) {

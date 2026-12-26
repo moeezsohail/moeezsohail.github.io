@@ -540,3 +540,17 @@ test('a committed placeholder is removed without touching the bucket', async () 
   assert.deepEqual(JSON.parse(readFileSync(manifest, 'utf8')).assets, []);
   assert.deepEqual(readdirSync(media), []);
 });
+
+test('a weak tag from a compressed response still matches on write', async () => {
+  const sent = [];
+  const remote = s3Store(
+    { accountId: 'a', bucket: 'b', accessKeyId: 'k', secretAccessKey: 's' },
+    async (request) => {
+      sent.push(request);
+      return new Response('{}', { headers: { ETag: 'W/"abc"' } });
+    }
+  );
+  const { etag } = await remote.read('_index/published.json');
+  await remote.put('_index/published.json', '{}', { type: 'x', etag });
+  assert.equal(sent[1].headers.get('If-Match'), '"abc"');
+});
