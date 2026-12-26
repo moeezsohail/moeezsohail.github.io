@@ -107,6 +107,20 @@ test('a phone pauses the film when another app covers it', async ({
 test.describe('window controls', () => {
   test.skip(({ isMobile }) => !!isMobile, 'desktop only');
 
+  test('opening an app brings it above a maximized window', async ({
+    page
+  }) => {
+    await open(page, '/about/');
+    await page.getByRole('button', { name: 'Maximize About' }).click();
+    await dock(page, 'Projects').click();
+    await expect(page).toHaveURL('/projects/');
+    // Clickable only if nothing covers it.
+    await page.getByRole('button', { name: 'Close Projects' }).click({
+      timeout: 2000
+    });
+    await expect(win(page, 'About')).toBeVisible();
+  });
+
   test('windows stack, drag, maximize, minimize and close', async ({
     page
   }) => {

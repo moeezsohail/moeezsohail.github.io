@@ -87,7 +87,7 @@ export function AppWindow({
       tabIndex={-1}
       style={
         {
-          zIndex: (maximized ? 600 : 100) + layer,
+          zIndex: 100 + layer,
           '--dx': `${offset?.x ?? 0}px`,
           '--dy': `${offset?.y ?? 0}px`
         } as React.CSSProperties
