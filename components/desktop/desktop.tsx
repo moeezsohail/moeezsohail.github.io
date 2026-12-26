@@ -1,0 +1,279 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { type AppId, appPath, apps, parseRoute } from '@/lib/apps';
+import { intro, person } from '@/lib/content';
+import { largest, photos, srcSet, wallpapers } from '@/lib/media';
+import { AboutApp } from '../apps/about';
+import { FilmsApp } from '../apps/films';
+import { PhotosApp } from '../apps/photos';
+import { ProjectsApp } from '../apps/projects';
+import { ResumeApp } from '../apps/resume';
+import { Icon } from '../icons';
+import { Picture } from '../media/picture';
+import { Palette } from './palette';
+import { AppWindow } from './window';
+import { focusedApp, initialState, reduce } from './window-state';
+
+export function Desktop({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const route = parseRoute(pathname);
+  const [state, dispatch] = useReducer(reduce, route, initialState);
+  const [seenPath, setSeenPath] = useState(pathname);
+  const [backdrop, setBackdrop] = useState(0);
+  const [palette, setPalette] = useState(false);
+  const moveFocusTo = useRef<AppId | null>(null);
+
+  // The URL drives which window is in front.
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    dispatch({ type: 'route', route });
+  }
+
+  const focused = focusedApp(state);
+  const visible = state.order.filter((id) => !state.minimized.includes(id));
+  const home = pathname === '/';
+  const wallpaper = wallpapers[backdrop % wallpapers.length];
+
+  const go = (path: string) => router.push(path, { scroll: false });
+
+  const open = (app: AppId) => {
+    moveFocusTo.current = app;
+    dispatch({ type: 'open', app });
+    go(appPath(app));
+  };
+
+  /** After a window leaves, show the next one down or the bare desktop. */
+  const leave = (type: 'close' | 'minimize', app: AppId) => {
+    const next = visible.filter((id) => id !== app).at(-1);
+    dispatch({ type, app });
+    if (app === route?.app) go(next ? appPath(next) : '/');
+    document.getElementById(`dock-${app}`)?.focus();
+  };
+
+  const clear = () => dispatch({ type: 'closeAll' });
+
+  useEffect(() => {
+    const app = moveFocusTo.current;
+    if (!app) return;
+    moveFocusTo.current = null;
+    document.getElementById(`window-${app}`)?.focus({ preventScroll: true });
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const typing = (event.target as HTMLElement).closest(
+        'input:not([type="range"]), textarea'
+      );
+      const modal = document.querySelector('dialog[open]');
+      const command = event.metaKey || event.ctrlKey;
+      if (command && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPalette((value) => !value);
+      } else if (modal) {
+        return;
+      } else if (event.key === '/' && !typing && !command) {
+        event.preventDefault();
+        setPalette(true);
+      } else if (event.altKey && /^Digit[1-5]$/.test(event.code)) {
+        event.preventDefault();
+        open(apps[Number(event.code.slice(5)) - 1].id);
+      } else if (
+        event.key === 'Escape' &&
+        focused &&
+        state.maximized.includes(focused)
+      ) {
+        dispatch({ type: 'maximize', app: focused, value: false });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    // Tells tests that shortcuts and dock behaviour are now attached.
+    document.documentElement.dataset.ready = 'true';
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const content = (app: AppId) => {
+    const item = route?.app === app ? route.item : undefined;
+    switch (app) {
+      case 'photos':
+        return <PhotosApp selected={item} />;
+      case 'films':
+        return (
+          <FilmsApp
+            selected={item ?? state.film}
+            active={visible.includes('films')}
+          />
+        );
+      case 'projects':
+        return <ProjectsApp />;
+      case 'about':
+        return <AboutApp />;
+      case 'resume':
+        return <ResumeApp />;
+    }
+  };
+
+  const commands = [
+    ...apps.map((app) => ({
+      label: `Open ${app.label}`,
+      run: () => open(app.id)
+    })),
+    {
+      label: 'Next backdrop',
+      run: () => setBackdrop((value) => value + 1)
+    },
+    {
+      label: 'Close all windows',
+      run: () => {
+        clear();
+        go('/');
+      }
+    }
+  ];
+
+  return (
+    <div className="desktop" data-home={home || undefined}>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+
+      {wallpaper && (
+        <div className="wallpaper" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={wallpaper.id}
+            src={largest(wallpaper)}
+            srcSet={srcSet(wallpaper)}
+            sizes="100vw"
+            alt=""
+            fetchPriority="high"
+          />
+        </div>
+      )}
+
+      <header className="topbar">
+        <Link href="/" className="brand" onClick={clear}>
+          {person.name}
+        </Link>
+        <div className="row">
+          <span className="pill">PLACEHOLDER MEDIA</span>
+          <button
+            type="button"
+            className="quiet-button"
+            onClick={() => setPalette(true)}
+          >
+            Search
+          </button>
+        </div>
+      </header>
+
+      <main id="content" tabIndex={-1}>
+        {children}
+        {visible.length === 0 && home && (
+          <div className="intro">
+            <h1>{person.name}</h1>
+            <p>{intro.copy}</p>
+            <div className="row">
+              <Link className="intro-link primary" href={appPath('photos')}>
+                Open Photos
+              </Link>
+              <Link className="intro-link" href={appPath('films')}>
+                Watch Films
+              </Link>
+            </div>
+          </div>
+        )}
+        {home && (
+          <div className="home-feed">
+            <h2>Recent photos</h2>
+            {photos.slice(0, 2).map((photo) => (
+              <Link key={photo.id} href={appPath('photos', photo.id)}>
+                <Picture image={photo} sizes="100vw" />
+                <span>
+                  {photo.title}
+                  {photo.placeholder && ' (placeholder)'}
+                </span>
+              </Link>
+            ))}
+            <Link className="intro-link" href={appPath('projects')}>
+              Explore software projects
+            </Link>
+          </div>
+        )}
+        {apps
+          .filter((app) => state.order.includes(app.id))
+          .map((app) => (
+            <AppWindow
+              key={app.id}
+              id={app.id}
+              label={app.label}
+              layer={state.order.indexOf(app.id)}
+              focused={focused === app.id}
+              hidden={state.minimized.includes(app.id)}
+              maximized={state.maximized.includes(app.id)}
+              offset={state.offsets[app.id]}
+              heading={route?.app === app.id ? 'h1' : 'h2'}
+              onFocus={(updateUrl) => {
+                dispatch({ type: 'open', app: app.id });
+                if (updateUrl) {
+                  router.replace(appPath(app.id), { scroll: false });
+                }
+              }}
+              onMove={(x, y) => dispatch({ type: 'move', app: app.id, x, y })}
+              onMinimize={() => leave('minimize', app.id)}
+              onMaximize={() =>
+                dispatch({
+                  type: 'maximize',
+                  app: app.id,
+                  value: !state.maximized.includes(app.id)
+                })
+              }
+              onClose={() => leave('close', app.id)}
+            >
+              {content(app.id)}
+            </AppWindow>
+          ))}
+      </main>
+
+      {home && wallpapers.length > 1 && visible.length === 0 && (
+        <button
+          type="button"
+          className="quiet-button backdrop-button"
+          onClick={() => setBackdrop((value) => value + 1)}
+        >
+          {wallpaper.title} · Next backdrop
+        </button>
+      )}
+
+      <nav className="dock" aria-label="Applications">
+        {apps.map((app) => (
+          <Link
+            key={app.id}
+            id={`dock-${app.id}`}
+            href={appPath(app.id)}
+            scroll={false}
+            data-open={state.order.includes(app.id) || undefined}
+            aria-current={focused === app.id ? 'page' : undefined}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+              event.preventDefault();
+              const wide = window.matchMedia('(min-width: 768px)').matches;
+              if (wide && focused === app.id) leave('minimize', app.id);
+              else open(app.id);
+            }}
+          >
+            <Icon name={app.id} />
+            <span>{app.label}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {palette && (
+        <Palette commands={commands} onClose={() => setPalette(false)} />
+      )}
+    </div>
+  );
+}

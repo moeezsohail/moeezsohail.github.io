@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "wp-ridge",
+      "collection": "wallpapers",
+      "title": "Ridge",
+      "alt": "Placeholder artwork: ridge, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/wp-ridge-800-c18af108df.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/wp-ridge-1600-b0b594745b.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/wp-ridge-2400-6d0fb48ea6.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-dawn",
+      "collection": "wallpapers",
+      "title": "Dawn",
+      "alt": "Placeholder artwork: dawn, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/wp-dawn-800-6965dfae75.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/wp-dawn-1600-d717858f4b.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/wp-dawn-2400-930d80bb9b.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-amber",
+      "collection": "wallpapers",
+      "title": "Amber",
+      "alt": "Placeholder artwork: amber, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/wp-amber-800-2184d88a83.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/wp-amber-1600-4b464fa871.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/wp-amber-2400-e8ae3680d4.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-moss",
+      "collection": "wallpapers",
+      "title": "Moss",
+      "alt": "Placeholder artwork: moss, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/wp-moss-800-099952924a.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/wp-moss-1600-71fd1e01cc.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/wp-moss-2400-cd0339fb83.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "blue-hour-ridge",
+      "collection": "photos",
+      "title": "Blue-hour ridge",
+      "alt": "Placeholder artwork: blue-hour ridge, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "Travel",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/blue-hour-ridge-800-20e7408b7f.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/blue-hour-ridge-1600-b01c94269e.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/blue-hour-ridge-2400-922d83bc1f.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "first-light",
+      "collection": "photos",
+      "title": "First light",
+      "alt": "Placeholder artwork: first light, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "Travel",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/first-light-800-3500beb3bf.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/first-light-1600-75bd71dd42.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/first-light-2400-77bc2d79d9.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "long-shadows",
+      "collection": "photos",
+      "title": "Long shadows",
+      "alt": "Placeholder artwork: long shadows, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "Architecture",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/long-shadows-800-fc3305376f.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/long-shadows-1600-2e8d8eefac.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/long-shadows-2400-0c4d5ae9e8.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "quiet-valley",
+      "collection": "photos",
+      "title": "Quiet valley",
+      "alt": "Placeholder artwork: quiet valley, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "Travel",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/quiet-valley-800-26eef99f9e.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/quiet-valley-1600-c178324cd7.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/quiet-valley-2400-8a69ffc8b6.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "evening-road",
+      "collection": "photos",
+      "title": "Evening road",
+      "alt": "Placeholder artwork: evening road, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "Automotive",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/evening-road-800-83d9b0d6e5.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/evening-road-1600-bae9e16e8a.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/evening-road-2400-2138b33ed9.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "overcast-study",
+      "collection": "photos",
+      "title": "Overcast study",
+      "alt": "Placeholder artwork: overcast study, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "category": "City",
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/overcast-study-800-625479c634.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/overcast-study-1600-8517ee8443.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/overcast-study-2400-470ad68829.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "project-humza-prints",
+      "collection": "projects",
+      "title": "Humza Prints preview",
+      "alt": "Placeholder artwork: humza prints preview, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/project-humza-prints-800-6724bdf5ce.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/project-humza-prints-1600-cda90dbd64.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/project-humza-prints-2400-b1fefb6d86.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "project-tripsova",
+      "collection": "projects",
+      "title": "TripSova preview",
+      "alt": "Placeholder artwork: tripsova preview, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/project-tripsova-800-da52d5154b.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/project-tripsova-1600-f966cce367.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/project-tripsova-2400-d63688eff8.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "project-cvent",
+      "collection": "projects",
+      "title": "Booking systems preview",
+      "alt": "Placeholder artwork: booking systems preview, drawn layered hills under a plain sky",
+      "caption": "Synthetic placeholder, not a photograph.",
+      "placeholder": true,
+      "kind": "image",
+      "width": 2400,
+      "height": 1500,
+      "sources": [
+        {
+          "src": "/media/project-cvent-800-749a086f83.webp",
+          "width": 800
+        },
+        {
+          "src": "/media/project-cvent-1600-1ed82a7ce6.webp",
+          "width": 1600
+        },
+        {
+          "src": "/media/project-cvent-2400-7b1f56bddc.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "film-ridge-pass",
+      "collection": "films",
+      "title": "Ridge pass",
+      "alt": "Placeholder clip: slow zoom over drawn hills titled Ridge pass",
+      "caption": "Synthetic placeholder clip, silent.",
+      "placeholder": true,
+      "kind": "video",
+      "chapters": [
+        {
+          "title": "Opening",
+          "start": 0
+        },
+        {
+          "title": "Middle",
+          "start": 4
+        },
+        {
+          "title": "Ending",
+          "start": 8
+        }
+      ],
+      "width": 1280,
+      "height": 720,
+      "duration": 12,
+      "poster": "/media/film-ridge-pass-poster-010eee43ab.webp",
+      "sources": [
+        {
+          "src": "/media/film-ridge-pass-293789f8c3.webm",
+          "type": "video/webm"
+        },
+        {
+          "src": "/media/film-ridge-pass-ad07660f86.mp4",
+          "type": "video/mp4"
+        }
+      ]
+    },
+    {
+      "id": "film-evening-light",
+      "collection": "films",
+      "title": "Evening light",
+      "alt": "Placeholder clip: slow zoom over drawn hills titled Evening light",
+      "caption": "Synthetic placeholder clip, silent.",
+      "placeholder": true,
+      "kind": "video",
+      "chapters": [
+        {
+          "title": "Opening",
+          "start": 0
+        },
+        {
+          "title": "Middle",
+          "start": 4
+        },
+        {
+          "title": "Ending",
+          "start": 8
+        }
+      ],
+      "width": 1280,
+      "height": 720,
+      "duration": 12,
+      "poster": "/media/film-evening-light-poster-271ee40b05.webp",
+      "sources": [
+        {
+          "src": "/media/film-evening-light-af457369fb.webm",
+          "type": "video/webm"
+        },
+        {
+          "src": "/media/film-evening-light-1986144e3e.mp4",
+          "type": "video/mp4"
+        }
+      ]
+    }
+  ]
+}

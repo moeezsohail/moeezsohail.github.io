@@ -13,6 +13,9 @@ const types = {
   '.js': 'text/javascript',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml'
 };
@@ -28,11 +31,22 @@ createServer((request, response) => {
     statSync(file, { throwIfNoEntry: false })?.isFile();
 
   if (!found) {
-    response.writeHead(404).end('Not found');
+    const missing = join(root, '404.html');
+    response.writeHead(404, { 'Content-Type': types['.html'] });
+    createReadStream(missing).pipe(response);
     return;
   }
-  response.writeHead(200, {
-    'Content-Type': types[extname(file)] ?? 'application/octet-stream'
+
+  // Video seeking needs byte ranges.
+  const { size } = statSync(file);
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+  const start = range ? Number(range[1]) : 0;
+  const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  response.writeHead(range ? 206 : 200, {
+    'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+    'Content-Length': end - start + 1,
+    'Accept-Ranges': 'bytes',
+    ...(range && { 'Content-Range': `bytes ${start}-${end}/${size}` })
   });
-  createReadStream(file).pipe(response);
+  createReadStream(file, { start, end }).pipe(response);
 }).listen(port, '127.0.0.1');

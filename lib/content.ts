@@ -14,8 +14,8 @@ export const person = {
 
 export const about = {
   paragraphs: [
-    'Software engineer at Cvent building booking and checkout systems in distributed microservice environments.',
-    'I specialize in production-ready backend systems (Java, AWS, PostgreSQL, GraphQL) and ship polished full-stack products with clear business outcomes.'
+    'By day, I work as a software engineer at Cvent, building booking and checkout systems in distributed microservice environments (Java, AWS, PostgreSQL, GraphQL).',
+    'Outside of engineering, I’m developing my eye for photography and filmmaking: automotive, architectural and travel frames, short videos and simple, thoughtful edits.'
   ]
 };
 
@@ -241,9 +241,7 @@ export const skills = {
   alsoWorkedWith: ['Auth0', 'Stripe', 'Resend', 'Playwright']
 };
 
-export const navIds = [
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' }
-] as const;
+export const intro = {
+  roleLine: 'Software engineer exploring photography and filmmaking',
+  copy: 'Software engineer building web systems, while learning to document light, places, and motion through photography and short film.'
+};
