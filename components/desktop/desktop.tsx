@@ -20,6 +20,7 @@ import { ProjectsApp } from '../apps/projects';
 import { ResumeApp } from '../apps/resume';
 import { Home } from '../home/home';
 import { Icon } from '../icons';
+import type { Zone } from './geometry';
 import { Search } from './search';
 import { AppWindow } from './window';
 import { focusedApp, initialState, reduce } from './window-state';
@@ -71,6 +72,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   // A moment in a film, named by the address or by a search result.
   const [cue, setCue] = useState<ReturnType<typeof readCue>>();
   const [scrolled, setScrolled] = useState(false);
+  // Where the window being dragged would land.
+  const [preview, setPreview] = useState<Zone | null>(null);
   const moveFocusTo = useRef<AppId | null>(null);
 
   // The URL drives which window is in front.
@@ -166,12 +169,13 @@ export function Desktop({ children }: { children: React.ReactNode }) {
         event.preventDefault();
         const app = navApps[Number(event.code.slice(5)) - 1];
         if (app) open(app.id);
-      } else if (
-        event.key === 'Escape' &&
-        focused &&
-        state.maximized.includes(focused)
-      ) {
-        dispatch({ type: 'maximize', app: focused, value: false });
+      } else if (event.key === 'Escape' && focused) {
+        // One step back: out of maximized first, then out of a snapped half.
+        if (state.maximized.includes(focused)) {
+          dispatch({ type: 'maximize', app: focused, value: false });
+        } else if (state.snapped[focused]) {
+          dispatch({ type: 'float', app: focused });
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -288,7 +292,9 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               focused={focused === app.id}
               hidden={state.minimized.includes(app.id)}
               maximized={state.maximized.includes(app.id)}
+              snapped={state.snapped[app.id]}
               offset={state.offsets[app.id]}
+              frame={state.frames[app.id]}
               // A project page brings its own page heading.
               heading={
                 route?.app !== app.id
@@ -302,7 +308,15 @@ export function Desktop({ children }: { children: React.ReactNode }) {
                 const item = app.id === 'projects' ? state.project : undefined;
                 router.replace(appPath(app.id, item), { scroll: false });
               }}
-              onMove={(x, y) => dispatch({ type: 'move', app: app.id, x, y })}
+              onPlace={(x, y) => dispatch({ type: 'place', app: app.id, x, y })}
+              onResize={(frame) =>
+                dispatch({ type: 'resize', app: app.id, frame })
+              }
+              onFloat={() => dispatch({ type: 'float', app: app.id })}
+              onSnap={(zone, frame) =>
+                dispatch({ type: 'snap', app: app.id, zone, frame })
+              }
+              onPreview={setPreview}
               onMinimize={() => leave('minimize', app.id)}
               onMaximize={() =>
                 dispatch({
@@ -316,6 +330,15 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               {content(app.id)}
             </AppWindow>
           ))}
+        {preview && (
+          <div
+            className="snap-preview"
+            data-zone={preview}
+            aria-hidden="true"
+            // Over every other window, under the one being dragged.
+            style={{ zIndex: 99 + state.order.length * 2 - 2 }}
+          />
+        )}
       </main>
 
       {home && wallpapers.length > 1 && visible.length === 0 && (

@@ -126,6 +126,8 @@ test('film controls stay usable in fullscreen', async ({ page }) => {
 
 test.describe('window controls', () => {
   test.skip(({ isMobile }) => !!isMobile, 'desktop only');
+  // Geometry is read as soon as it changes, so windows must not be easing.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   test('opening an app brings it above a maximized window', async ({
     page
