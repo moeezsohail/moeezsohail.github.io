@@ -15,7 +15,7 @@
     "check:repo": "node scripts/check-repo.mjs",
     "test:e2e": "playwright test",
     "media": "node scripts/media/cli.mjs",
-    "media:worker": "wrangler dev --config workers/media/wrangler.jsonc --port 8787 --persist-to workers/media/.wrangler/state",
+    "media:worker": "wrangler dev --config workers/media/wrangler.local.jsonc --port 8787 --persist-to workers/media/.wrangler/state",
     "media:fixtures": "node scripts/media/fixtures.mjs",
     "test:unit": "node --test tests/unit/*.test.mjs"
   },

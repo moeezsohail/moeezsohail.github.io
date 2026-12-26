@@ -126,8 +126,10 @@ export async function openStore(env) {
     // The same on-disk bucket that `pnpm media:worker` serves.
     const { getPlatformProxy } = await import('wrangler');
     const proxy = await getPlatformProxy({
-      configPath: new URL('../../workers/media/wrangler.jsonc', import.meta.url)
-        .pathname,
+      configPath: new URL(
+        '../../workers/media/wrangler.local.jsonc',
+        import.meta.url
+      ).pathname,
       persist: {
         path: new URL('../../workers/media/.wrangler/state/v3', import.meta.url)
           .pathname

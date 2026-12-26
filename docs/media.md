@@ -69,13 +69,15 @@ A dry run. It encodes into `.media-out/` (ignored by Git), lists every file and
 size, and prints a digest of the sources and their details. No network is used.
 
 ```bash
-pnpm media upload ~/exports/trip --env production --approve <digest>
+pnpm media upload --env production --approve <digest>
 ```
 
-Uploads, then publishes, then updates `content/media/manifest.json`. Staging and
-production need the digest from `plan`, so what you reviewed is what goes up.
-Existing keys are never overwritten, and a failed run publishes nothing. Commit
-the manifest and merge it to put the media on the site.
+Sends exactly the files `plan` wrote, without encoding them again; editing one
+or its details voids the approval. Then publishes and updates
+`content/media/manifest.json`. Existing keys are never overwritten, and new
+files are not served until all of them have arrived. Commit the manifest and
+merge it to put the media on the site. Staging uploads write
+`.media-staging.json` instead and leave the site's manifest alone.
 
 ```bash
 pnpm media unpublish ridge --env production

@@ -44,6 +44,7 @@ next-env.d.ts
 
 # media publishing
 /.media-out/
+/.media-staging.json
 .wrangler/
 .dev.vars*
 

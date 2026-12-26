@@ -160,3 +160,15 @@ test('fails closed on a damaged index and limits request rates', async () => {
     await strict.mf.dispose();
   }
 });
+
+test('production allows only the live site and cannot bypass the Worker', () => {
+  const text = readFileSync('workers/media/wrangler.jsonc', 'utf8');
+  const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
+  const { production } = config.env;
+  assert.equal(production.vars.ALLOWED_ORIGINS, 'https://moeezsohail.com');
+  for (const env of [config, ...Object.values(config.env)]) {
+    assert.equal(env.workers_dev, false);
+    assert.equal(env.preview_urls, false);
+    assert.equal(env.cache, undefined);
+  }
+});

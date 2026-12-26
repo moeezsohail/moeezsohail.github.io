@@ -10,34 +10,54 @@ visitor   --media.moeezsohail.com-->  Worker (read only)  -->  R2 / edge cache
 
 The site stays on GitHub Pages. It holds object keys, never credentials.
 
-## Owner approval checklist
+## Current state of the domain
 
-Approve each line before it is done.
+Checked in public DNS on 2026-12-25. `moeezsohail.com` already uses Cloudflare
+nameservers. The apex and `www` point straight at GitHub Pages and are **not**
+proxied. There are no `media` or `media-staging` records, and no MX records.
+Nothing about the live site's records changes. The owner should confirm that the
+zone is in the account that will hold the bucket.
 
-- [ ] Cloudflare account secured with two-factor authentication.
-- [ ] Payment method added if R2 asks for one, and the cost table below accepted.
-- [ ] Workers Paid ($5/month) before real films launch, or the terms risk below
-      accepted.
-- [ ] Create buckets `portfolio-media-staging` and `portfolio-media-prod`,
-      private, with r2.dev access and bucket custom domains off.
-- [ ] Create one upload token per bucket (Object Read & Write, that bucket only,
-      with an expiry date).
-- [ ] Deploy the staging Worker. **This creates a DNS record** for
-      `media-staging.moeezsohail.com`.
-- [ ] Deploy the production Worker. **This creates a DNS record** for
-      `media.moeezsohail.com`.
-- [ ] Budget alert and rate limiting rule set up.
-- [ ] Each first upload: the files in `.media-out/` have been looked through,
-      films with speech have checked captions, and everyone recognisable agreed.
-- [ ] Set the repository variable `MEDIA_BASE_URL`, then merge the manifest.
+## Staging: exact resources
 
-## Prerequisites
+| Resource      | Name                                       | Expected cost |
+| ------------- | ------------------------------------------ | ------------- |
+| R2 bucket     | `portfolio-media-staging`, private         | $0            |
+| Worker        | `portfolio-media-staging`                  | $0 (Free)     |
+| Custom domain | `media-staging.moeezsohail.com`            | $0            |
+| Rate limit    | namespace `5001`, 600 requests/60 s per IP | $0            |
+| Logs          | Workers Logs, every request                | $0            |
+| R2 API token  | Object Read & Write, this bucket, 30 days  | $0            |
+| WAF rate rule | the zone's one free rule (below)           | $0            |
 
-The `moeezsohail.com` zone must be active in the same Cloudflare account,
-because Worker custom domains need it. If DNS is hosted elsewhere, stop: moving
-nameservers is a separate decision that affects the live site and email.
+**DNS changes:** one record for `media-staging`, created by Cloudflare when the
+Worker deploys, plus a certificate for that hostname. The hostname appears in
+public certificate logs, and the certificate stays after the domain is removed.
+Production later adds the same for `media`. Deployment fails if either hostname
+already has a CNAME.
 
-## Staging
+**Expected cost: $0** while staging holds a few synthetic files. Adding R2 means
+checking out an R2 subscription, which may require a payment method; usage past
+the free allowance is billed automatically.
+
+## Approval checkpoints
+
+Stop at each and get a yes before going on.
+
+| #   | Approve                                                                 | Undo                        |
+| --- | ----------------------------------------------------------------------- | --------------------------- |
+| 1   | Two-factor authentication on, R2 subscription added, budget alert at $5 | Cancel the subscription     |
+| 2   | Create the staging bucket                                               | Delete the empty bucket     |
+| 3   | Deploy the staging Worker (**creates DNS and a certificate**)           | Step R2 below               |
+| 4   | Create the staging token and upload synthetic files                     | Revoke the token, unpublish |
+| 5   | Add the WAF rule                                                        | Delete the rule             |
+| 6   | Staging checks pass: decide on production                               | -                           |
+| 7   | Workers Paid ($5/month), or accept the video terms risk                 | Downgrade                   |
+| 8   | Production bucket, Worker, `media` DNS record and token                 | As above                    |
+| 9   | Each real upload, after looking through `.media-out/`                   | `unpublish --delete`        |
+| 10  | Set `MEDIA_BASE_URL` and merge the manifest (**goes live**)             | Revert the commit           |
+
+## Staging steps
 
 1. Sign in (opens a browser; wrangler keeps the token outside the repository).
 
@@ -53,6 +73,10 @@ npx wrangler r2 bucket create portfolio-media-staging
 
 ```bash
 npx wrangler r2 bucket dev-url get portfolio-media-staging
+```
+
+```bash
+npx wrangler r2 bucket domain list portfolio-media-staging
 ```
 
 3. Deploy the Worker.
@@ -80,34 +104,63 @@ security add-generic-password -s portfolio-media-staging -a secret-access-key -w
 `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in the
 environment override the Keychain.
 
-5. Upload synthetic media first, with `--env staging`, then check:
+5. Upload **synthetic** files only. Make a folder as described in
+   [media.md](media.md), then:
 
-   - `pnpm media verify --base https://media-staging.moeezsohail.com`
-   - A film seeks in Safari and on a real iPhone, and captions show.
-   - A second request for the same file shows a cache hit in the logs or
-     timings, and a ranged request returns 206.
-   - Unpublishing returns 404 within about a minute.
-   - The R2 metrics show the expected read counts.
-   - `curl -X PUT` returns 405, and the r2.dev URL is disabled.
+```bash
+pnpm media plan ~/exports/staging-test
+```
 
-Then restore the manifest (`git restore content/media/manifest.json`).
+```bash
+pnpm media upload --env staging --approve <digest>
+```
+
+Staging writes `.media-staging.json` (ignored by Git), never the site's manifest.
+
+6. Check all of these:
+
+```bash
+pnpm media verify --env staging --base https://media-staging.moeezsohail.com
+```
+
+- A film plays, seeks and shows captions in Chrome, Safari and a real iPhone.
+- A repeated request is a cache hit, and a ranged request returns 206.
+- A film over 50 MB still caches (the background copy has a 30 second limit).
+- `curl -X PUT` returns 405, and a made-up key returns 404.
+- Unpublishing returns 404 within about a minute, cached or not.
+- More than 600 requests a minute from one address returns 429.
+- R2 metrics show the expected operation counts.
+- The `workers.dev` and preview URLs are off in the Worker's settings.
 
 ## Production
 
-Repeat the steps with `production` and `portfolio-media-prod`. After the first
-real upload:
+Repeat steps 2 to 4 with `production` and `portfolio-media-prod` (the Worker is
+named `portfolio-media-production`). Then, for real media:
 
-1. Set the GitHub Actions variable `MEDIA_BASE_URL` to
-   `https://media.moeezsohail.com` (a public value, not a secret).
-2. Commit `content/media/manifest.json` and open a pull request. CI fails if the
-   site refers to a file the media host is not serving.
+```bash
+pnpm media plan ~/exports/first-release
+```
 
-**Roll back:** revert the manifest commit and redeploy the site. For the Worker,
-`npx wrangler rollback --config workers/media/wrangler.jsonc --env production`.
-To take everything offline, remove the Worker's custom domain.
+Look through `.media-out/`, then upload exactly those files:
 
-**Token rotation:** create a new token, replace the Keychain entries (add `-U`),
-then revoke the old one. Revoke immediately if the Mac is lost.
+```bash
+pnpm media upload --env production --approve <digest>
+```
+
+Set the GitHub Actions variable `MEDIA_BASE_URL` to
+`https://media.moeezsohail.com` (public, not a secret), commit the manifest and
+open a pull request. CI fails if the site refers to a file that is not being
+served.
+
+## Rollback
+
+| Id  | Problem                  | Action                                                                                                                                                                  |
+| --- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | Bad file published       | `pnpm media unpublish <id> --env <env>`, add `--delete --confirm <id>` to erase                                                                                         |
+| R2  | Worker broken or abused  | `npx wrangler rollback --config workers/media/wrangler.jsonc --env <env>`; to stop all traffic, remove its custom domain in the dashboard (the DNS record goes with it) |
+| R3  | Site shows broken media  | Revert the manifest commit and let Pages redeploy                                                                                                                       |
+| R4  | Leaked or lost token     | Revoke it in R2 > Manage API tokens, create another, replace the Keychain entries (add `-U`)                                                                            |
+| R5  | Abandon staging entirely | Unpublish and delete every id, remove the custom domain, `npx wrangler delete --config workers/media/wrangler.jsonc --env staging`, delete the bucket, revoke the token |
 
 ## Protections
 
@@ -124,43 +177,58 @@ then revoke the old one. Revoke immediately if the Mac is lost.
 
 Published media is public: anyone can download and keep it.
 
-The Worker's limit is approximate and counted per Cloudflare location, and a
-refused request still counts as a Worker request. Also add the one free WAF rate
-limiting rule for the media hostname (for example 200 requests per 10 seconds per
-IP, block for 10 seconds), and check that video seeking does not trip it.
+The Worker's limit is approximate and counted per Cloudflare location, a refused
+request still runs the Worker, and someone with many addresses can avoid it. Add
+the one free WAF rate limiting rule as well. The free plan matches on path, not
+hostname: use "URI path starts with `/v1/`", 200 requests per 10 seconds per IP,
+block for 10 seconds. The site itself is not proxied, so the rule only touches
+the media hosts. Check that video seeking does not trip it.
 
 ## Cost safeguards
 
-Official prices read 2026-12-25; recheck before provisioning.
+From Cloudflare's pages on 2026-12-25; recheck before provisioning.
 
-- R2: 10 GB-month, 1M writes and 10M reads free, egress free. Then $4.50 per
-  million writes and $0.36 per million reads. Storage is $0.0185/GB-month for
-  new subscriptions from 2027-01-01.
-- Workers: Free allows 100,000 requests a day. Paid is $5/month with 10M
-  requests included, then $0.30 per million.
+- [R2](https://developers.cloudflare.com/r2/pricing/): 10 GB-month, 1M Class A
+  and 10M Class B operations free; egress free; then $4.50 and $0.36 per million.
+  Storage is $0.0185/GB-month for subscriptions started from 2027-01-01. Usage
+  rounds up to the next unit.
+- [Workers](https://developers.cloudflare.com/workers/platform/pricing/): Free
+  allows 100,000 requests a day, then returns errors until midnight UTC. Paid is
+  from $5/month with 10M requests and 30M CPU ms, then $0.30 and $0.02 per
+  million.
+- [Logs](https://developers.cloudflare.com/observability/pricing/): Free stops
+  collecting at 0.5 GB a day; Paid includes 50 GB a month, then $0.25/GB.
 
 | Scenario        | Stored | Media requests/month | Estimated monthly cost |
 | --------------- | ------ | -------------------- | ---------------------- |
-| Launch          | ~4 GB  | 80k                  | $0                     |
-| Grown           | ~21 GB | 1.2M                 | ~$0.20                 |
+| Launch          | ~4 GB  | 80k                  | $0, or $5 on Paid      |
+| Grown           | ~21 GB | 1.2M                 | ~$0.20, or ~$5.20      |
 | Viral           | ~21 GB | 30M                  | ~$19 (needs Paid)      |
 | Sustained abuse | ~21 GB | 300M                 | ~$208                  |
 
-- **Terms risk:** Cloudflare's CDN terms require non-Enterprise customers to use
-  paid services such as the Developer Platform or Stream to serve video, and do
-  not say whether the free tiers count.
-- **No hard cap exists.** Budget alerts only send email. Spending limits do not
-  cover R2. On Workers Free, going over the daily limit makes media stop loading
-  instead of billing.
-- The free storage allowance is per account, so staging and production share it.
-  Keep staging to synthetic files.
+These are planning guesses. A seeking video makes many requests.
+
+**Video terms.** The [CDN terms](https://www.cloudflare.com/service-specific-terms-application-services/)
+(updated 2026-12-14) require non-Enterprise customers to use specific Paid
+Services, "e.g., the Developer Platform, Images, and Stream", to serve video and
+other large files, and allow Cloudflare to limit access otherwise. The
+[Developer Platform terms](https://www.cloudflare.com/service-specific-terms-developer-platform/)
+do not mention video, and no page says whether free R2 or Workers usage counts
+as a Paid Service. A new [subscription agreement](https://www.cloudflare.com/terms/)
+takes effect 2027-01-15; review it before launch. Recommendation: Workers Paid
+before real films launch. This reduces the risk but is not a written permission.
+
+**No hard cap exists.** [Budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/)
+only email. [Spending limits](https://developers.cloudflare.com/billing/manage/spend-management/)
+can block Workers but do not cover R2 or guarantee a maximum invoice. The free
+R2 allowance is per account, so staging and production share it.
 
 ## Monitoring
 
 | What             | Where                                  | Act when                     |
 | ---------------- | -------------------------------------- | ---------------------------- |
 | Spend            | Billing > budget alert at $5 and $10   | Any email                    |
-| Requests, errors | Workers > portfolio-media > Metrics    | 70k a day on Free; any 5xx   |
+| Requests, errors | Each Worker > Metrics                  | 70k a day on Free; any 5xx   |
 | Logs             | Workers Logs (10% sampled, kept days)  | `media request failed`       |
 | Reads, storage   | R2 > bucket > Metrics                  | 7 GB stored, 7M reads        |
 | Cache effect     | R2 reads compared with Worker requests | Reads close to every request |

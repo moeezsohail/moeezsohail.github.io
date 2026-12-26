@@ -210,6 +210,17 @@ async function serve(
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const { method } = request;
+    // First, so that every kind of request counts.
+    if (env.RATE_LIMITER) {
+      const client = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+      const { success } = await env.RATE_LIMITER.limit({ key: client });
+      if (!success) {
+        return reply(request, env, 'Too many requests', 429, {
+          'Retry-After': '60'
+        });
+      }
+    }
+
     if (method === 'OPTIONS') {
       return reply(request, env, null, 204, {
         'Access-Control-Allow-Methods': 'GET, HEAD',
@@ -221,16 +232,6 @@ const worker = {
       return reply(request, env, 'Method not allowed', 405, {
         Allow: 'GET, HEAD, OPTIONS'
       });
-    }
-
-    if (env.RATE_LIMITER) {
-      const client = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-      const { success } = await env.RATE_LIMITER.limit({ key: client });
-      if (!success) {
-        return reply(request, env, 'Too many requests', 429, {
-          'Retry-After': '60'
-        });
-      }
     }
 
     // Deters casual hotlinking only: clients can omit both headers.

@@ -1,10 +1,11 @@
 // Media publishing. Nothing reaches Cloudflare except through `upload` and
 // `unpublish` with --env staging or production. See docs/media.md.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
+  loadPlan,
   plan,
   readIndex,
   storedBytes,
@@ -16,48 +17,37 @@ import {
   defaultManifest,
   publish,
   readDraft,
-  sha256,
   writeManifest
 } from './publish.mjs';
 import { openStore } from './store.mjs';
 
 const USAGE = `Usage:
   pnpm media plan <folder>                     dry run: encode and list, no network
-  pnpm media upload <folder> --env <env> --approve <digest>
+  pnpm media upload --env staging|production --approve <digest>
+                                               send what plan wrote, unchanged
+  pnpm media upload <folder> --env local       plan and upload to the simulator
   pnpm media unpublish <id> --env <env> [--delete --confirm <id>]
   pnpm media status --env <env>
   pnpm media verify [--base <url>]             check the site's media is served
   pnpm media local <folder>                    write into public/media (placeholders)
 <env> is local, staging or production.`;
 
-const preview = fileURLToPath(new URL('../../.media-out', import.meta.url));
+const fromRoot = (path) =>
+  fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const size = (bytes) => `${(bytes / 1e6).toFixed(2)} MB`;
 
-/** Changes whenever a listed source file or any of its details change. */
-function digestOf({ items }) {
-  const content = items.map(({ path, track, ...item }) => ({
-    ...item,
-    source: sha256(readFileSync(path)),
-    track
-  }));
-  return sha256(JSON.stringify(content)).slice(0, 12);
-}
+// Staging never edits the manifest the live site is built from.
+const manifestFor = (env) =>
+  env === 'staging' ? fromRoot('.media-staging.json') : defaultManifest;
 
-async function planned(folder) {
-  const draft = readDraft(folder);
-  const result = await plan(draft, digestOf(draft));
-  // Copies for a human to look through before approving.
-  rmSync(preview, { recursive: true, force: true });
-  for (const file of result.files) {
-    mkdirSync(resolve(preview, file.key, '..'), { recursive: true });
-    writeFileSync(join(preview, file.key), file.body);
-  }
+async function planned(folder, directory) {
+  const result = await plan(readDraft(folder), directory);
   let total = 0;
   for (const file of result.files) {
     total += file.body.length;
     console.log(`  ${file.key}  ${size(file.body.length)}`);
   }
-  console.log(`${result.files.length} files, ${size(total)}, in .media-out/`);
+  console.log(`${result.files.length} files, ${size(total)}, in ${directory}/`);
   console.log(`Digest: ${result.digest}`);
   return result;
 }
@@ -72,11 +62,13 @@ export async function main(argv) {
       confirm: { type: 'string' },
       base: { type: 'string' },
       manifest: { type: 'string' },
+      out: { type: 'string' },
       delete: { type: 'boolean' }
     }
   });
   const [command, target] = positionals;
-  const manifestPath = resolve(values.manifest ?? defaultManifest);
+  const manifestPath = resolve(values.manifest ?? manifestFor(values.env));
+  const directory = resolve(values.out ?? fromRoot('.media-out'));
   const needs = (value, name) => {
     if (!value) throw new Error(`${name} is required\n${USAGE}`);
     return value;
@@ -93,22 +85,32 @@ export async function main(argv) {
   if (command === 'local') {
     console.log((await publish(needs(target, 'folder'))).join('\n'));
   } else if (command === 'plan') {
-    await planned(needs(target, 'folder'));
+    await planned(needs(target, 'folder'), directory);
     console.log('Nothing was uploaded.');
   } else if (command === 'upload') {
-    needs(values.env, '--env');
-    const result = await planned(needs(target, 'folder'));
-    if (values.env !== 'local' && values.approve !== result.digest) {
-      throw new Error(
-        `Not uploaded. Review .media-out/, then pass --approve ${result.digest}`
-      );
+    const env = needs(values.env, '--env');
+    let result;
+    if (env === 'local') {
+      result = target ? await planned(target, directory) : loadPlan(directory);
+    } else {
+      if (target) {
+        throw new Error(
+          'Not uploaded. Run plan, review the files, then upload without a folder'
+        );
+      }
+      result = loadPlan(directory);
+      if (values.approve !== result.digest) {
+        throw new Error(
+          `Not uploaded. Review ${directory}/, then pass --approve ${result.digest}`
+        );
+      }
     }
     const done = await withStore((store) => upload(store, result));
     writeManifest(manifestPath, result.assets);
     console.log(
       `Uploaded ${done.uploaded}, already stored ${done.skipped}. Manifest updated.`
     );
-    if (values.env !== 'production') {
+    if (values.env === 'local') {
       console.log('Do not commit that manifest: production lacks these files.');
     }
   } else if (command === 'unpublish') {

@@ -15,6 +15,7 @@ import { resolveAssets } from '../../lib/media/resolve.ts';
 import { parseManifest } from '../../lib/media/validate.ts';
 import { sanitizeCaptions } from '../../scripts/media/captions.mjs';
 import {
+  loadPlan,
   plan,
   readIndex,
   unpublish,
@@ -84,7 +85,7 @@ before(async () => {
   ({ mf, bucket } = await simulate());
   store = bindingStore(bucket);
   source = await folder([photo, film]);
-  planned = await plan(readDraft(source), 'digest');
+  planned = await plan(readDraft(source), join(root, 'planned'));
 });
 after(async () => {
   await mf.dispose();
@@ -266,21 +267,34 @@ test('signs S3 requests and never overwrites or leaks', async () => {
   assert.throws(() => credentials('nowhere', {}), /No credentials/);
 });
 
-test('staging and production uploads need the reviewed digest', async (t) => {
+test('staging and production send only the reviewed files', async (t) => {
   t.mock.method(console, 'log', () => {});
-  const preview = await folder([photo]);
   const manifest = join(root, 'untouched.json');
-  await assert.rejects(
-    main(['upload', preview, '--env', 'production', '--manifest', manifest]),
-    /Not uploaded.*--approve [a-f0-9]{12}/s
-  );
+  const out = join(root, 'review');
+  const flags = ['--manifest', manifest, '--out', out];
+  const upload = (...extra) =>
+    main(['upload', ...extra, '--env', 'production', ...flags]);
+
+  await assert.rejects(upload(), /run plan first/);
+  await main(['plan', await folder([photo]), ...flags]);
+  const reviewed = loadPlan(out);
+  await assert.rejects(upload(), /Not uploaded.*--approve [a-f0-9]{16}/s);
+  await assert.rejects(upload('some-folder'), /without a folder/);
+
+  // Editing a reviewed file or its details voids the approval.
+  const plan = join(out, 'plan.json');
+  const original = readFileSync(plan, 'utf8');
+  writeFileSync(plan, original.replace('A grey rectangle', 'Something else'));
+  await assert.rejects(upload('--approve', reviewed.digest), /Not uploaded/);
+  writeFileSync(plan, original);
+  writeFileSync(join(out, reviewed.files[0].key), 'swapped');
+  await assert.rejects(upload('--approve', reviewed.digest), /changed since/);
+
   assert.throws(() => readFileSync(manifest));
   await assert.rejects(
     main(['unpublish', 'harbour', '--env', 'production', '--delete']),
     /permanent/
   );
-  rmSync('.media-out', { recursive: true, force: true });
-  assert.ok(readdirSync(root).length);
 });
 
 test('uploading a hidden asset never brings back what was withdrawn', async () => {
@@ -310,4 +324,45 @@ test('real media cannot be written into the site', async () => {
     /only placeholders/
   );
   assert.throws(() => readdirSync(out));
+});
+
+test('a half-finished update serves only what was already published', async () => {
+  const served = async (key) =>
+    (await mf.dispatchFetch(`https://media.moeezsohail.com/${key}`)).status;
+  const mine = planned.files.filter((f) => f.id === 'harbour');
+  const next = ['a', 'b'].map((n) => ({
+    key: `v1/harbour/${n.repeat(16)}/800.webp`,
+    id: 'harbour',
+    body: Buffer.from(n),
+    type: 'image/webp'
+  }));
+  await upload(store, { assets: [planned.assets[0]], files: mine });
+  const flaky = {
+    ...store,
+    put: (key, ...rest) => {
+      if (key === next[1].key) throw new Error('offline');
+      return store.put(key, ...rest);
+    }
+  };
+  const update = { assets: [planned.assets[0]], files: next };
+  await assert.rejects(upload(flaky, update), /offline/);
+  assert.equal(await served(mine[0].key), 200);
+  assert.equal(await served(next[0].key), 404);
+
+  // Unpublishing while an upload runs wins.
+  const interrupted = {
+    ...store,
+    put: async (key, ...rest) => {
+      const done = await store.put(key, ...rest);
+      if (key === next[1].key) await unpublish(store, 'harbour');
+      return done;
+    }
+  };
+  await assert.rejects(upload(interrupted, update), /unpublished during/);
+  for (const file of [...mine, ...next]) {
+    assert.equal(await served(file.key), 404);
+  }
+  const { deleted } = await unpublish(store, 'harbour', { remove: true });
+  assert.equal(deleted, mine.length + next.length);
+  await assert.rejects(unpublish(store, 'constructor'), /not found/);
 });

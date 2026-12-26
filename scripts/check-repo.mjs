@@ -3,7 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 
 const blockedTypes =
-  /\.(pdf|docx?|pages|heic|tiff?|dng|cr[23]|nef|arw|mov|mp4|webm|mts|psd)$/i;
+  /\.(pdf|docx?|pages|heic|tiff?|dng|cr[23]|nef|arw|mov|mp4|webm|mts|psd|mkv|avi|wav|mp3|m4a|aac|zip)$/i;
+// Images already public on the live site; anything new must be a placeholder.
+const imageTypes = /\.(jpe?g|png|webp|gif|avif|heif|bmp)$/i;
+const published =
+  /^(legacy\/assets\/img\/(c\+\+|django|javafx|matlab)\.png|legacy\/assets\/img\/profile\.jpg|public\/profile_pic\.jpeg)$/;
 const textTypes =
   /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;
@@ -39,6 +43,8 @@ for (const file of files) {
   }
   if (blockedTypes.test(file) && !placeholders.has(file))
     problems.push(`${file}: blocked file type`);
+  if (imageTypes.test(file) && !placeholders.has(file) && !published.test(file))
+    problems.push(`${file}: image that is not a listed placeholder`);
   if (statSync(file).size > maxBytes) problems.push(`${file}: over 2 MB`);
   if (
     textTypes.test(file) &&
