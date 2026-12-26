@@ -374,13 +374,148 @@ button {
     0 28px 70px -18px rgb(0 0 0 / 65%),
     0 8px 20px -8px rgb(0 0 0 / 40%);
 }
-.window[data-maximized] {
-  top: 58px;
-  left: 20px;
-  width: calc(100vw - 40px);
-  height: calc(100dvh - 58px - var(--dock-space));
-  transform: none;
+/* Resize handles exist only where windows float. */
+.resize,
+.snap-preview {
+  display: none;
 }
+
+@media screen and (min-width: 768px) {
+  .window {
+    transition:
+      top 180ms ease-out,
+      left 180ms ease-out,
+      width 180ms ease-out,
+      height 180ms ease-out,
+      transform 180ms ease-out;
+  }
+  .window[data-moving] {
+    transition: none;
+  }
+  /* Dragged or resized: placed outright, with the title bar kept in reach
+     however the viewport changes. */
+  .window[data-placed] {
+    top: clamp(8px, var(--y), 100dvh - 120px);
+    left: clamp(160px - min(var(--w), 100vw - 40px), var(--x), 100vw - 160px);
+    transform: none;
+  }
+  .window[data-sized] {
+    width: min(var(--w), 100vw - 16px);
+    height: min(var(--h), 100dvh - 104px);
+  }
+  .window[data-maximized],
+  .window[data-snap],
+  .snap-preview {
+    top: 58px;
+    left: 20px;
+    width: calc(100vw - 40px);
+    height: calc(100dvh - 58px - var(--dock-space));
+    transform: none;
+  }
+  .window[data-snap],
+  .snap-preview:not([data-zone='max']) {
+    width: calc(50vw - 25px);
+  }
+  .window[data-snap='right'],
+  .snap-preview[data-zone='right'] {
+    left: calc(50vw + 5px);
+  }
+  .snap-preview {
+    position: fixed;
+    display: block;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 10%);
+    pointer-events: none;
+    transition:
+      left 140ms ease-out,
+      width 140ms ease-out;
+  }
+  .resize {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    touch-action: none;
+    --grip: 5px;
+    --corner: 12px;
+  }
+  /* Buttons stay whole where a corner handle meets them. */
+  .window-controls {
+    position: relative;
+    z-index: 3;
+  }
+  .resize[data-edge='n'],
+  .resize[data-edge='s'] {
+    right: var(--corner);
+    left: var(--corner);
+    height: var(--grip);
+    cursor: ns-resize;
+  }
+  .resize[data-edge='e'],
+  .resize[data-edge='w'] {
+    top: var(--corner);
+    bottom: var(--corner);
+    width: var(--grip);
+    cursor: ew-resize;
+  }
+  .resize[data-edge^='n'] {
+    top: 0;
+  }
+  .resize[data-edge^='s'] {
+    bottom: 0;
+  }
+  .resize[data-edge$='e'] {
+    right: 0;
+  }
+  .resize[data-edge$='w'] {
+    left: 0;
+  }
+  .resize:is(
+    [data-edge='ne'],
+    [data-edge='nw'],
+    [data-edge='se'],
+    [data-edge='sw']
+  ) {
+    width: var(--corner);
+    height: var(--corner);
+  }
+  .resize[data-edge='ne'],
+  .resize[data-edge='sw'] {
+    cursor: nesw-resize;
+  }
+  .resize[data-edge='nw'],
+  .resize[data-edge='se'] {
+    cursor: nwse-resize;
+  }
+  /* One quiet grip says the window can be resized. */
+  .resize[data-edge='se']::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(
+      135deg,
+      transparent 45%,
+      currentColor 45% 55%,
+      transparent 55% 75%,
+      currentColor 75% 85%,
+      transparent 85%
+    );
+    opacity: 0.25;
+  }
+  .window:is(:hover, [data-focused]) .resize[data-edge='se']::after {
+    opacity: 0.55;
+  }
+}
+@media screen and (min-width: 768px) and (pointer: coarse) {
+  .resize {
+    --grip: 10px;
+    --corner: 22px;
+  }
+}
+
 .window[data-app='films'] {
   border-color: rgb(255 255 255 / 14%);
   background: var(--monitor);
@@ -658,12 +793,12 @@ button {
     );
     --h: calc(var(--w) * 0.5625 + var(--chrome-h));
   }
-  .window[data-app='films']:not([data-maximized]) {
+  .window[data-app='films']:not([data-maximized], [data-snap], [data-sized]) {
     height: auto;
     max-height: calc(100dvh - 62px - var(--dock-space));
   }
   /* Maximized footage is letterboxed, never cropped. */
-  .window[data-maximized] .player-stage video {
+  .window:is([data-maximized], [data-snap]) .player-stage video {
     max-height: calc(100dvh - 58px - var(--dock-space) - var(--chrome-h));
   }
 }
@@ -1278,8 +1413,7 @@ button {
     border-radius: 10px;
   }
   /* One full page at a time. */
-  .window,
-  .window[data-maximized] {
+  .window {
     position: relative;
     top: auto;
     left: auto;
@@ -1403,6 +1537,13 @@ button {
   .player-chapters,
   .row[aria-label='Filter photos'] {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .snap-preview {
+    transition: none !important;
   }
 }
 
