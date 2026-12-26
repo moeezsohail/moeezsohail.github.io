@@ -18,7 +18,7 @@ export function FilmsApp({
   return (
     <div className="films">
       <FilmPlayer key={film.id} film={film} active={active} />
-      <div className="pad stack">
+      <div className="film-info">
         <div>
           <h2 className="title">{film.title}</h2>
           <p>{film.caption}</p>

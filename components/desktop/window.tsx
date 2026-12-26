@@ -28,7 +28,7 @@ export function AppWindow({
   maximized: boolean;
   offset?: { x: number; y: number };
   heading: 'h1' | 'h2';
-  onFocus: (updateUrl: boolean) => void;
+  onFocus: () => void;
   onMove: (x: number, y: number) => void;
   onMinimize: () => void;
   onMaximize: () => void;
@@ -89,15 +89,16 @@ export function AppWindow({
         {
           zIndex: (maximized ? 600 : 100) + layer,
           '--dx': `${offset?.x ?? 0}px`,
-          '--dy': `${offset?.y ?? 0}px`,
-          '--stack': layer
+          '--dy': `${offset?.y ?? 0}px`
         } as React.CSSProperties
       }
       onPointerDown={(event) => {
-        const control = (event.target as HTMLElement).closest(
-          'a, button, input, video, dialog'
-        );
-        if (!focused) onFocus(!control);
+        if (focused) return;
+        const target = event.target as HTMLElement;
+        // Internal links raise the window by navigating. Close and minimize
+        // act on a background window without bringing it forward.
+        if (target.closest('a[href^="/"], [data-leave]')) return;
+        onFocus();
       }}
     >
       <header
@@ -115,19 +116,24 @@ export function AppWindow({
           <button
             type="button"
             aria-label={`Minimize ${label}`}
+            data-leave
             onClick={onMinimize}
           >
             <Icon name="min" size={13} />
           </button>
           <button
             type="button"
-            aria-label={`Maximize ${label}`}
-            aria-pressed={maximized}
+            aria-label={`${maximized ? 'Restore' : 'Maximize'} ${label}`}
             onClick={onMaximize}
           >
             <Icon name="max" size={13} />
           </button>
-          <button type="button" aria-label={`Close ${label}`} onClick={onClose}>
+          <button
+            type="button"
+            aria-label={`Close ${label}`}
+            data-leave
+            onClick={onClose}
+          >
             <Icon name="close" size={13} />
           </button>
         </div>

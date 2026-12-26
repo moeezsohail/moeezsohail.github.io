@@ -45,8 +45,10 @@ export function Lightbox({
       }}
     >
       <div className="lightbox-bar">
-        <h2 className="lightbox-title">{image.title}</h2>
-        {image.placeholder && <span className="pill">PLACEHOLDER</span>}
+        <div className="lightbox-heading">
+          <h2 className="lightbox-title">{image.title}</h2>
+          {image.placeholder && <span className="pill">PLACEHOLDER</span>}
+        </div>
         <button type="button" className="lightbox-button" onClick={onClose}>
           Close
         </button>

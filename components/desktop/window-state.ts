@@ -40,12 +40,20 @@ export function reduce(state: WindowState, action: Action): WindowState {
       const next = reduce(state, { type: 'open', app });
       return app === 'films' && item ? { ...next, film: item } : next;
     }
-    case 'open':
+    case 'open': {
+      // A newly opened window cascades once. Raising it later never moves it,
+      // so a click on a background window lands where it was aimed.
+      const step = state.order.length;
+      const offsets = state.order.includes(action.app)
+        ? state.offsets
+        : { ...state.offsets, [action.app]: { x: step * 20, y: step * 10 } };
       return {
         ...state,
+        offsets,
         order: [...without(state.order, action.app), action.app],
         minimized: without(state.minimized, action.app)
       };
+    }
     case 'close':
       return {
         ...state,

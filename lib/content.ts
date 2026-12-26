@@ -114,7 +114,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Commerce',
     description:
-      'I designed and shipped humzaprints.com from first commit to live sales: a production storefront for custom framing and automotive fine-art prints with real checkout, fulfillment workflows, and repeat customers.',
+      'A live storefront for custom framing and automotive fine-art prints, with checkout and order fulfillment.',
     proof:
       'Production commerce stack with active customer usage, order lifecycle automation, and admin operations tooling.',
     highlights: [
@@ -143,7 +143,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Collaboration',
     description:
-      'I designed and shipped Tripsova as a production-ready collaborative travel planning app: a shared workspace where people organize trip ideas, upcoming plans, and completed journeys while coordinating with friends.',
+      'A shared workspace where friends plan trips together, from early ideas to completed journeys.',
     proof:
       'Live collaborative planning app with authenticated sharing, role-based access, and operational notification workflows.',
     highlights: [

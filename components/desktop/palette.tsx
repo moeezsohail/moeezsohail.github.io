@@ -19,8 +19,14 @@ export function Palette({
 
   useEffect(() => {
     const element = dialog.current;
+    const opener = document.activeElement as HTMLElement | null;
     element?.showModal();
-    return () => element?.close();
+    return () => {
+      element?.close();
+      // Opened by shortcut from the bare page: fall back to the trigger.
+      if (opener && opener !== document.body) opener.focus();
+      else document.getElementById('search-button')?.focus();
+    };
   }, []);
 
   const run = (command: Command) => {

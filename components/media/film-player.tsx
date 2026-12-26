@@ -24,6 +24,8 @@ export function FilmPlayer({
     if (!active) video.current?.pause();
   }, [active]);
 
+  const chapter = film.chapters.findLast((entry) => time >= entry.start);
+
   const toggle = () => {
     const element = video.current;
     if (!element) return;
@@ -92,14 +94,15 @@ export function FilmPlayer({
       </div>
       {film.chapters.length > 0 && (
         <div className="player-chapters" role="group" aria-label="Chapters">
-          {film.chapters.map((chapter) => (
+          {film.chapters.map((entry) => (
             <button
-              key={chapter.start}
+              key={entry.start}
               type="button"
               className="player-button"
-              onClick={() => seek(chapter.start)}
+              aria-current={entry === chapter ? 'true' : undefined}
+              onClick={() => seek(entry.start)}
             >
-              {chapter.title}
+              {entry.title}
             </button>
           ))}
         </div>

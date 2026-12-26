@@ -106,8 +106,14 @@ test.describe('window controls', () => {
 
     await page.getByRole('button', { name: 'Maximize About' }).click();
     expect((await about.boundingBox())!.width).toBeGreaterThan(1200);
+    await expect(
+      page.getByRole('button', { name: 'Restore About' })
+    ).toBeVisible();
     await page.keyboard.press('Escape');
     expect((await about.boundingBox())!.width).toBeLessThan(800);
+    await expect(
+      page.getByRole('button', { name: 'Maximize About' })
+    ).toBeVisible();
 
     await dock(page, 'Projects').click();
     await expect(win(page, 'Projects')).toHaveAttribute('data-focused', 'true');
@@ -157,6 +163,151 @@ test('mobile shows one full page and a bottom bar', async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(view.width);
+});
+
+test.describe('CQO 004 regressions', () => {
+  test('films fit their window without scrolling or pillarboxes', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1280, height: 800 }
+    ]) {
+      await page.setViewportSize(size);
+      await open(page, '/films/');
+      const films = win(page, 'Films');
+      const video = (await films.locator('video').boundingBox())!;
+      const stage = (await films.locator('.player-stage').boundingBox())!;
+      expect(video.width).toBeCloseTo(stage.width, 0);
+      expect(video.width / video.height).toBeCloseTo(16 / 9, 1);
+      const overflow = await films
+        .locator('.window-body')
+        .evaluate((body) => body.scrollHeight - body.clientHeight);
+      expect(overflow).toBeLessThanOrEqual(1);
+      await expect(
+        films.getByRole('button', { name: 'Play', exact: true })
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        films.getByRole('link', { name: 'Evening light' })
+      ).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test('the mobile header hides content scrolled beneath it', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!isMobile, 'mobile only');
+    const header = page.locator('.topbar');
+    const solid = async () => {
+      await expect(header).toHaveCSS('background-color', 'rgb(17, 18, 20)');
+      await expect(header).toHaveCSS('background-image', 'none');
+    };
+    await open(page, '/');
+    await expect(page.locator('.backdrop-button')).toBeHidden();
+    await expect(header).toHaveCSS('background-image', /gradient/);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await solid();
+    await open(page, '/resume/');
+    await solid();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await dock(page, 'Projects').click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await solid();
+  });
+
+  test('project cards are concise showcases', async ({ page, isMobile }) => {
+    await open(page, '/projects/');
+    const projects = win(page, 'Projects');
+    await expect(projects.locator('.bullets')).toHaveCount(0);
+    await expect(projects).not.toContainText('Tripsova');
+    for (const card of await projects.getByRole('article').all()) {
+      expect((await card.innerText()).length).toBeLessThan(350);
+      const box = (await card.boundingBox())!;
+      const image = (await card.locator('img').boundingBox())!;
+      expect(image.width / box.width).toBeGreaterThan(isMobile ? 0.95 : 0.5);
+      await expect(card.getByRole('link')).toHaveCount(1);
+    }
+  });
+
+  test('the palette returns focus to Search and keeps its ring', async ({
+    page
+  }) => {
+    await open(page, '/');
+    const search = page.getByRole('button', { name: 'Search' });
+    const input = page.getByRole('textbox', { name: 'Search commands' });
+    await search.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-offset', '-2px');
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+    await search.blur();
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+  });
+
+  test('controls in a background window keep the URL in step', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    await open(page, '/photos/');
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    const photos = win(page, 'Photos');
+    // A button: the window comes forward and the click still lands.
+    await photos.getByRole('button', { name: 'Travel' }).click();
+    await expect(page).toHaveURL('/photos/');
+    await expect(photos).toHaveAttribute('data-focused', 'true');
+    await expect(
+      photos.getByRole('button', { name: 'Travel' })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // A link: its own destination wins.
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    await photos
+      .getByRole('link', { name: /Blue-hour ridge/ })
+      .click({ position: { x: 20, y: 20 } });
+    await expect(page).toHaveURL('/photos/blue-hour-ridge/');
+    await page.keyboard.press('Escape');
+
+    // Closing a background window leaves the front one alone.
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    await page.getByRole('button', { name: 'Close Photos' }).click();
+    await expect(photos).toHaveCount(0);
+    await expect(win(page, 'About')).toHaveAttribute('data-focused', 'true');
+    await expect(page).toHaveURL('/about/');
+  });
+
+  test('mobile controls are at least 44px tall', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile only');
+    for (const path of [
+      '/',
+      '/photos/',
+      '/films/',
+      '/about/',
+      '/photos/first-light/'
+    ]) {
+      await open(page, path);
+      const short = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            'button, input, .button, .intro-link, .player-button'
+          )
+        ]
+          .filter((el) => el.checkVisibility())
+          .filter((el) => el.getBoundingClientRect().height < 43.5)
+          .map((el) => el.outerHTML.slice(0, 80))
+      );
+      expect(short, path).toEqual([]);
+    }
+  });
 });
 
 test.describe('without JavaScript', () => {

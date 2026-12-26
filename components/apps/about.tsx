@@ -55,7 +55,7 @@ export function AboutApp() {
           LinkedIn
         </a>
       </div>
-      <p role="status" className="muted">
+      <p role="status" className="status muted">
         {status}
       </p>
     </div>

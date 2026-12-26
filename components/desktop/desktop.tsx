@@ -25,6 +25,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const [seenPath, setSeenPath] = useState(pathname);
   const [backdrop, setBackdrop] = useState(0);
   const [palette, setPalette] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const moveFocusTo = useRef<AppId | null>(null);
 
   // The URL drives which window is in front.
@@ -44,6 +45,10 @@ export function Desktop({ children }: { children: React.ReactNode }) {
     moveFocusTo.current = app;
     dispatch({ type: 'open', app });
     go(appPath(app));
+    // Phones show one page at a time, so each app starts at its top.
+    if (!window.matchMedia('(min-width: 768px)').matches) {
+      window.scrollTo(0, 0);
+    }
   };
 
   /** After a window leaves, show the next one down or the bare desktop. */
@@ -55,6 +60,14 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   };
 
   const clear = () => dispatch({ type: 'closeAll' });
+
+  // The mobile header turns solid once content scrolls beneath it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
 
   useEffect(() => {
     const app = moveFocusTo.current;
@@ -135,7 +148,11 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="desktop" data-home={home || undefined}>
+    <div
+      className="desktop"
+      data-home={home || undefined}
+      data-scrolled={scrolled || undefined}
+    >
       <a className="skip-link" href="#content">
         Skip to content
       </a>
@@ -161,6 +178,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
         <div className="row">
           <span className="pill">PLACEHOLDER MEDIA</span>
           <button
+            id="search-button"
             type="button"
             className="quiet-button"
             onClick={() => setPalette(true)}
@@ -216,11 +234,9 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               maximized={state.maximized.includes(app.id)}
               offset={state.offsets[app.id]}
               heading={route?.app === app.id ? 'h1' : 'h2'}
-              onFocus={(updateUrl) => {
+              onFocus={() => {
                 dispatch({ type: 'open', app: app.id });
-                if (updateUrl) {
-                  router.replace(appPath(app.id), { scroll: false });
-                }
+                router.replace(appPath(app.id), { scroll: false });
               }}
               onMove={(x, y) => dispatch({ type: 'move', app: app.id, x, y })}
               onMinimize={() => leave('minimize', app.id)}

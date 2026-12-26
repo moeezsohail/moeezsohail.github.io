@@ -9,7 +9,8 @@ export function ResumeApp() {
         <div>
           <h2 className="title">{person.name}</h2>
           <p>
-            {person.location} · {person.email}
+            {person.location} ·{' '}
+            <a href={`mailto:${person.email}`}>{person.email}</a>
           </p>
         </div>
         <button
