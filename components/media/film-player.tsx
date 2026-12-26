@@ -132,7 +132,12 @@ export function FilmPlayer({
             setMuted(event.currentTarget.muted);
             setVolume(event.currentTarget.volume);
           }}
-          onError={fail}
+          // React also passes a <source> or <track> error up to here. The
+          // browser fires one for every source it skips, so only the video's
+          // own errors count.
+          onError={(event) => {
+            if (event.target === event.currentTarget) fail();
+          }}
           onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
         >
           {film.sources.map((source, index) => (

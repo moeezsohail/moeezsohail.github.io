@@ -469,4 +469,50 @@ test.describe('film showcase', () => {
       )
       .toBe(false);
   });
+
+  // Opens Films from the home screen, so the player is mounted with React
+  // already listening, and makes the browser skip the first source as a
+  // desktop does with the phone rendition.
+  const openSkippingFirstSource = async (page: Page) => {
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        const source = document.querySelector('video source:not([media])');
+        if (source && !source.previousElementSibling) {
+          source.setAttribute('media', '(max-width: 1px)');
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await open(page, '/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('a[href="/films/"]:visible').first().click();
+    // The browser has passed over the source once it has settled on none yet.
+    await expect(page.locator('video source').first()).toHaveAttribute(
+      'media',
+      '(max-width: 1px)'
+    );
+    await page.waitForTimeout(500);
+  };
+
+  test('a skipped source is not reported as a failure', async ({ page }) => {
+    await openSkippingFirstSource(page);
+    await expect(page.locator('.player-error')).toHaveCount(0);
+    await page.getByRole('button', { name: /^Play Ridge pass/ }).click();
+    await expect
+      .poll(() =>
+        page
+          .locator('video')
+          .evaluate((v: HTMLVideoElement) => v.currentTime > 0.2)
+      )
+      .toBe(true);
+    await expect(page.locator('.player-error')).toHaveCount(0);
+  });
+
+  test('a skipped source does not hide a real failure', async ({ page }) => {
+    await page.route(/\.(mp4|webm)$/, (route) => route.abort());
+    await openSkippingFirstSource(page);
+    await page.getByRole('button', { name: /^Play Ridge pass/ }).click();
+    await expect(page.locator('.player-error')).toContainText(
+      'couldn’t be played'
+    );
+  });
 });
