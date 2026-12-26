@@ -133,6 +133,12 @@ export async function upload(store, { assets, files }, options = {}) {
   await updateIndex(store, (index) => {
     for (const asset of assets) {
       const entry = (index.assets[asset.id] = entryOf(index, asset.id));
+      // A delete in progress would take the files this run means to reuse.
+      if (entry.deleting) {
+        throw new Error(
+          `${asset.id}: being deleted; finish with unpublish --delete first`
+        );
+      }
       // Uploading a hidden asset must not bring back what was withdrawn.
       if (!entry.published) {
         entry.retired = { ...entry.retired, ...entry.objects };
@@ -202,6 +208,7 @@ export async function unpublish(store, id, { remove = false } = {}) {
   const index = await updateIndex(store, (current) => {
     current.assets[id].published = false;
     delete current.assets[id].upload;
+    if (remove) current.assets[id].deleting = true;
   });
   if (!remove) return { deleted: 0, unfinished: 0 };
 
@@ -216,6 +223,7 @@ export async function unpublish(store, id, { remove = false } = {}) {
       delete entry.retired?.[key];
       delete entry.pending?.[key];
     }
+    delete entry.deleting;
     entry.retired = { ...entry.retired, ...pending };
     const left = { ...entry.objects, ...entry.retired, ...entry.pending };
     if (!Object.keys(left).length) delete current.assets[id];

@@ -480,3 +480,30 @@ test('replacing a placeholder removes the files nothing lists any more', () => {
   ]);
   assert.deepEqual(readdirSync(media), []);
 });
+
+test('an upload cannot start while its id is being deleted', async () => {
+  const asset = { id: 'closing' };
+  const files = [
+    {
+      key: `v1/closing/${'9'.repeat(16)}/800.webp`,
+      id: 'closing',
+      body: Buffer.from('z'),
+      type: 'image/webp'
+    }
+  ];
+  await upload(store, { assets: [asset], files });
+  const busy = {
+    ...store,
+    delete: async (key) => {
+      await assert.rejects(
+        upload(store, { assets: [asset], files }),
+        /being deleted/
+      );
+      return store.delete(key);
+    }
+  };
+  await unpublish(busy, 'closing', { remove: true });
+  assert.equal(await bucket.head(files[0].key), null);
+  // Once finished, the id can be used again.
+  assert.equal((await upload(store, { assets: [asset], files })).uploaded, 1);
+});
