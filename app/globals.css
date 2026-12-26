@@ -472,19 +472,82 @@ button {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 18px 12px;
+  gap: 12px 24px;
+  padding: 18px 22px 22px;
 }
 .film-info .title {
-  font-size: 18px;
+  font-size: 24px;
+  letter-spacing: -0.01em;
 }
 .film-info p {
+  margin-top: 4px;
+  color: var(--inverse-muted);
   font-size: 13px;
+}
+.player-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 45%), transparent 35%);
+}
+.player-cover-mark {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 50%;
+  background: rgb(12 14 17 / 55%);
+}
+.player-cover-mark::after {
+  content: '';
+  margin-left: 5px;
+  border-block: 11px solid transparent;
+  border-left: 17px solid var(--paper);
+}
+.player-cover:hover .player-cover-mark {
+  background: rgb(12 14 17 / 80%);
+}
+.player-cover-time {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  color: var(--paper);
+  font: 11.5px var(--mono);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 70%);
+}
+/* Inside the stage, so the ring is not clipped by the window. */
+.films .player-cover:focus-visible {
+  outline-offset: -4px;
+}
+.player-loading {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  color: var(--paper);
+  font: 11.5px var(--mono);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 80%);
+  pointer-events: none;
+}
+.player-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgb(10 11 13 / 90%);
+  text-align: center;
 }
 @media (min-width: 768px) {
   .window[data-app='films'] {
-    /* Title bar, transport, chapters and film switcher. */
-    --chrome-h: 206px;
+    /* Title bar, transport, chapters and film details. */
+    --chrome-h: 232px;
     --w: clamp(
       480px,
       calc((100dvh - 62px - var(--dock-space) - var(--chrome-h)) * 1.7778),
@@ -528,6 +591,10 @@ button {
   gap: 12px;
   padding: 12px 18px;
   background: #121518;
+}
+.player-bar input.player-volume {
+  flex: 0 1 90px;
+  min-width: 70px;
 }
 .player-bar input {
   flex: 1;
@@ -823,6 +890,17 @@ button {
   .palette li button {
     min-height: 44px;
   }
+  .player-bar input.player-volume {
+    display: none;
+  }
+  /* The scrubber takes its own row so the buttons stay together. */
+  .player-bar input[aria-label='Playback position'] {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .player-clock {
+    margin-right: auto;
+  }
   .photo-grid,
   .project {
     grid-template-columns: 1fr;
@@ -862,6 +940,7 @@ button {
   .window-controls,
   .quiet-button,
   .player-bar,
+  .player-cover,
   .player-chapters,
   .row[aria-label='Filter photos'] {
     display: none;
