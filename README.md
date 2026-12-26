@@ -13,6 +13,9 @@ node scripts/serve-out.mjs   # serve out/ on http://127.0.0.1:4317
 Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`,
 `pnpm check:repo`, and `pnpm test:e2e` after a build (set `PW_CHANNEL=chrome`
 to use an installed Chrome).
+Browser tests expect the synthetic media: once real media is published, run
+`rm content/media/manifest.json && pnpm media:fixtures && pnpm build` first, then
+`git restore content public`.
 
 Media: [docs/media.md](docs/media.md) covers publishing and local preview,
 [docs/media-deployment.md](docs/media-deployment.md) covers Cloudflare setup,

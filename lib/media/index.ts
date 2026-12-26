@@ -27,3 +27,10 @@ export const srcSet = (image: ImageAsset) =>
   image.sources.map((s) => `${s.src} ${s.width}w`).join(', ');
 export const largest = (image: ImageAsset) =>
   image.sources[image.sources.length - 1].src;
+
+/**
+ * Params for a route with one page per item. Static export needs at least one,
+ * so an empty collection gets a single page that reports not found.
+ */
+export const itemParams = (items: { id: string }[]) =>
+  items.length ? items.map(({ id }) => ({ slug: id })) : [{ slug: 'none' }];

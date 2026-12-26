@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from './fixtures';
+import { expect, type Page, test } from '@playwright/test';
 
 const dock = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Applications' }).getByRole('link', {
