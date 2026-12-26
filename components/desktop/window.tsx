@@ -27,7 +27,7 @@ export function AppWindow({
   hidden: boolean;
   maximized: boolean;
   offset?: { x: number; y: number };
-  heading: 'h1' | 'h2';
+  heading: 'h1' | 'h2' | 'p';
   onFocus: () => void;
   onMove: (x: number, y: number) => void;
   onMinimize: () => void;

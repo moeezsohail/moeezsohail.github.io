@@ -17,6 +17,8 @@ const types = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.pdf': 'application/pdf',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml'
 };

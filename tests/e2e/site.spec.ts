@@ -18,12 +18,13 @@ test('the desktop starts with no windows and five dock apps', async ({
 }) => {
   await open(page, '/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Moeez Sohail'
+    'Software Engineer. Product Builder.'
   );
+  await expect(page.locator('.home')).toContainText('Moeez Sohail');
   await expect(page.locator('.window')).toHaveCount(0);
   await expect(
     page.getByRole('navigation', { name: 'Applications' }).getByRole('link')
-  ).toHaveText(['Photos', 'Films', 'Projects', 'About', 'Résumé']);
+  ).toHaveText(['Projects', 'About', 'Résumé', 'Photos', 'Films']);
 });
 
 test('dock navigation changes the URL and history works', async ({ page }) => {
@@ -178,7 +179,7 @@ test.describe('window controls', () => {
     page
   }) => {
     await open(page, '/');
-    await page.keyboard.press('Alt+Digit3');
+    await page.keyboard.press('Alt+Digit1');
     await expect(page).toHaveURL('/projects/');
     await page.keyboard.press('ControlOrMeta+k');
     await page.getByRole('textbox', { name: 'Search commands' }).fill('résu');
@@ -266,36 +267,20 @@ test.describe('CQO 004 regressions', () => {
     await solid();
   });
 
-  test('project cards are concise showcases', async ({ page, isMobile }) => {
+  test('every project card leads to its case study', async ({ page }) => {
     await open(page, '/projects/');
     const projects = win(page, 'Projects');
-    await expect(projects.locator('.bullets')).toHaveCount(0);
-    await expect(projects).not.toContainText('Tripsova');
     await expect(projects.getByRole('heading', { level: 2 })).toHaveText([
       'TripSova',
+      'Mission Control',
+      'VideoAI',
+      'Homelab',
       'PomoStep'
     ]);
-    await expect(
-      projects.getByRole('link', { name: 'Visit PomoStep' })
-    ).toHaveAttribute('href', 'https://pomostep.com/');
-    await expect(
-      projects.getByRole('link', { name: 'Visit TripSova' })
-    ).toHaveAttribute('href', 'https://tripsova.com');
-    await expect(
-      projects.getByRole('link', { name: 'App Store' })
-    ).toHaveAttribute(
-      'href',
-      'https://apps.apple.com/us/app/tripsova/id6762059023'
-    );
-    for (const card of await projects.getByRole('article').all()) {
-      expect((await card.innerText()).length).toBeLessThan(350);
-      const box = (await card.boundingBox())!;
-      const image = (await card.locator('img').boundingBox())!;
-      expect(image.width / box.width).toBeGreaterThan(isMobile ? 0.95 : 0.5);
-      const title = await card.getByRole('heading').innerText();
-      await expect(card.getByRole('link')).toHaveCount(
-        title === 'TripSova' ? 2 : 1
-      );
+    for (const name of ['TripSova', 'Mission Control', 'VideoAI', 'Homelab']) {
+      await expect(
+        projects.getByRole('link', { name: `Read the ${name} case study` })
+      ).toBeVisible();
     }
   });
 
@@ -315,6 +300,24 @@ test.describe('CQO 004 regressions', () => {
     await expect(input).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(search).toBeFocused();
+  });
+
+  test('leaving a window reveals the open case study again', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    await page.goto('/projects/tripsova/');
+    await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+    for (const control of ['Close', 'Minimize']) {
+      await page.locator('#dock-about').click();
+      await expect(page).toHaveURL(/\/about\/$/);
+      await page
+        .locator('#window-about')
+        .getByRole('button', { name: new RegExp(`^${control}`) })
+        .click();
+      await expect(page).toHaveURL(/\/projects\/tripsova\/$/);
+    }
   });
 
   test('controls in a background window keep the URL in step', async ({
@@ -359,6 +362,9 @@ test.describe('CQO 004 regressions', () => {
       '/photos/',
       '/films/',
       '/about/',
+      '/projects/',
+      '/projects/videoai/',
+      '/resume/',
       '/photos/first-light/'
     ]) {
       await open(page, path);
@@ -394,6 +400,11 @@ for (const path of [
   '/photos/first-light/',
   '/films/',
   '/projects/',
+  '/projects/tripsova/',
+  '/projects/mission-control/',
+  '/projects/videoai/',
+  '/projects/homelab/',
+  '/projects/pomostep/',
   '/about/',
   '/resume/'
 ]) {
@@ -411,7 +422,12 @@ test('metadata uses the custom domain on every route', async ({
   page,
   request
 }) => {
-  for (const path of ['/', '/projects/', '/photos/first-light/']) {
+  for (const path of [
+    '/',
+    '/projects/',
+    '/projects/tripsova/',
+    '/photos/first-light/'
+  ]) {
     await page.goto(path);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -515,6 +531,75 @@ test.describe('film showcase', () => {
       'couldn’t be played'
     );
   });
+});
+
+test.describe('case studies', () => {
+  test('open from the home page and lead back to the list', async ({
+    page
+  }) => {
+    await open(page, '/');
+    await page
+      .locator('.home-work')
+      .getByRole('link', { name: /TripSova/ })
+      .click();
+    await expect(page).toHaveURL('/projects/tripsova/');
+    const projects = win(page, 'Projects');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'TripSova'
+    );
+    await expect(
+      projects.getByRole('link', { name: 'App Store' })
+    ).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/us/app/tripsova/id6762059023'
+    );
+    await projects.getByRole('link', { name: '← All projects' }).click();
+    await expect(page).toHaveURL('/projects/');
+    await expect(projects.getByRole('article')).toHaveCount(5);
+  });
+
+  test('stay open while another window is in front', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    await open(page, '/projects/homelab/');
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    await expect(
+      win(page, 'Projects').getByRole('heading', { name: 'Homelab' })
+    ).toBeVisible();
+  });
+
+  test('every screenshot loads and nothing overflows sideways', async ({
+    page
+  }) => {
+    for (const slug of ['tripsova', 'mission-control', 'pomostep']) {
+      await open(page, `/projects/${slug}/`);
+      for (const image of await win(page, 'Projects').locator('img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty('complete', true);
+        await expect(image).not.toHaveJSProperty('naturalWidth', 0);
+      }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        )
+      ).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test('the résumé PDF downloads and is one page', async ({ page, request }) => {
+  await open(page, '/resume/');
+  const link = page.getByRole('link', { name: 'Download PDF' });
+  await expect(link).toHaveAttribute('href', '/Moeez-Sohail-Resume.pdf');
+  const pdf = await request.get('/Moeez-Sohail-Resume.pdf');
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  const pages = (await pdf.body())
+    .toString('latin1')
+    .match(/\/Type\s*\/Page\b/g);
+  expect(pages).toHaveLength(1);
 });
 
 test('browsers are told not to turn captions into links', async ({ page }) => {

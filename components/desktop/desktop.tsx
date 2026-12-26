@@ -10,22 +10,15 @@ import {
   useSyncExternalStore
 } from 'react';
 import { type AppId, appPath, apps, navApps, parseRoute } from '@/lib/apps';
-import { intro, person } from '@/lib/content';
-import {
-  films,
-  hasPlaceholders,
-  largest,
-  photos,
-  srcSet,
-  wallpapers
-} from '@/lib/media';
+import { person } from '@/lib/content';
+import { hasPlaceholders, largest, srcSet, wallpapers } from '@/lib/media';
 import { AboutApp } from '../apps/about';
 import { FilmsApp } from '../apps/films';
 import { PhotosApp } from '../apps/photos';
 import { ProjectsApp } from '../apps/projects';
 import { ResumeApp } from '../apps/resume';
+import { Home } from '../home/home';
 import { Icon } from '../icons';
-import { Picture } from '../media/picture';
 import { Palette } from './palette';
 import { AppWindow } from './window';
 import { focusedApp, initialState, reduce } from './window-state';
@@ -80,7 +73,11 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const leave = (type: 'close' | 'minimize', app: AppId) => {
     const next = visible.filter((id) => id !== app).at(-1);
     dispatch({ type, app });
-    if (app === route?.app) go(next ? appPath(next) : '/');
+    if (app === route?.app) {
+      // Revealing Projects keeps the case study it was showing.
+      const item = next === 'projects' ? state.project : undefined;
+      go(next ? appPath(next, item) : '/');
+    }
     document.getElementById(`dock-${app}`)?.focus();
   };
 
@@ -142,7 +139,9 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       case 'films':
         return <FilmsApp selected={item ?? state.film} active={filmsShown} />;
       case 'projects':
-        return <ProjectsApp />;
+        return (
+          <ProjectsApp selected={route?.app === app ? item : state.project} />
+        );
       case 'about':
         return <AboutApp />;
       case 'resume':
@@ -218,58 +217,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
 
       <main id="content" tabIndex={-1}>
         {children}
-        {visible.length === 0 && home && (
-          <div className="intro">
-            <h1>{person.name}</h1>
-            <p>{intro.copy}</p>
-            <div className="row">
-              <Link className="intro-link primary" href={appPath('photos')}>
-                Open Photos
-              </Link>
-              {navApps.some((app) => app.id === 'films') && (
-                <Link className="intro-link" href={appPath('films')}>
-                  Watch Films
-                </Link>
-              )}
-            </div>
-          </div>
-        )}
-        {home && (
-          <div className="home-feed">
-            {films[0] && (
-              <>
-                <h2>Film</h2>
-                <Link href={appPath('films', films[0].id)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={films[0].poster}
-                    alt=""
-                    width={films[0].width}
-                    height={films[0].height}
-                    loading="lazy"
-                  />
-                  <span>
-                    {films[0].title}
-                    {films[0].placeholder && ' (placeholder)'}
-                  </span>
-                </Link>
-              </>
-            )}
-            <h2>Recent photos</h2>
-            {photos.slice(0, 2).map((photo) => (
-              <Link key={photo.id} href={appPath('photos', photo.id)}>
-                <Picture image={photo} sizes="100vw" />
-                <span>
-                  {photo.title}
-                  {photo.placeholder && ' (placeholder)'}
-                </span>
-              </Link>
-            ))}
-            <Link className="intro-link" href={appPath('projects')}>
-              Explore software projects
-            </Link>
-          </div>
-        )}
+        {home && visible.length === 0 && <Home />}
         {apps
           .filter((app) => state.order.includes(app.id))
           .map((app) => (
@@ -282,10 +230,18 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               hidden={state.minimized.includes(app.id)}
               maximized={state.maximized.includes(app.id)}
               offset={state.offsets[app.id]}
-              heading={route?.app === app.id ? 'h1' : 'h2'}
+              // A case study brings its own page heading.
+              heading={
+                route?.app !== app.id
+                  ? 'h2'
+                  : app.id === 'projects' && route.item
+                    ? 'p'
+                    : 'h1'
+              }
               onFocus={() => {
                 dispatch({ type: 'open', app: app.id });
-                router.replace(appPath(app.id), { scroll: false });
+                const item = app.id === 'projects' ? state.project : undefined;
+                router.replace(appPath(app.id, item), { scroll: false });
               }}
               onMove={(x, y) => dispatch({ type: 'move', app: app.id, x, y })}
               onMinimize={() => leave('minimize', app.id)}

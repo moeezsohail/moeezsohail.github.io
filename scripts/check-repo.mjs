@@ -8,6 +8,10 @@ const blockedTypes =
 const imageTypes = /\.(jpe?g|png|webp|gif|avif|heif|bmp)$/i;
 const published =
   /^(legacy\/assets\/img\/(c\+\+|django|javafx|matlab)\.png|legacy\/assets\/img\/profile\.jpg|public\/profile_pic\.jpeg|public\/brand\/(favicon-(16x16|32x32)-(light|dark)|apple-touch-icon(-light)?)\.png)$/;
+// The site's own product screenshots (demo or synthetic data only), social
+// card and published résumé.
+const siteAssets =
+  /^public\/(projects\/[a-z0-9-]+\.webp|og\.png|Moeez-Sohail-Resume\.pdf)$/;
 const textTypes =
   /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;
@@ -41,9 +45,18 @@ for (const file of files) {
   if (isMedia && !placeholders.has(file)) {
     problems.push(`${file}: not a placeholder listed in the media manifest`);
   }
-  if (blockedTypes.test(file) && !placeholders.has(file))
+  if (
+    blockedTypes.test(file) &&
+    !placeholders.has(file) &&
+    !siteAssets.test(file)
+  )
     problems.push(`${file}: blocked file type`);
-  if (imageTypes.test(file) && !placeholders.has(file) && !published.test(file))
+  if (
+    imageTypes.test(file) &&
+    !placeholders.has(file) &&
+    !published.test(file) &&
+    !siteAssets.test(file)
+  )
     problems.push(`${file}: image that is not a listed placeholder`);
   if (statSync(file).size > maxBytes) problems.push(`${file}: over 2 MB`);
   if (
