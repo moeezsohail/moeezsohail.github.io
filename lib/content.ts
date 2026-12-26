@@ -4,12 +4,11 @@ export const person = {
   tagline:
     'I build production web platforms with strong backend architecture and clean product UX.',
   email: 'moeezsohail11@gmail.com',
-  phone: '571-208-5622',
   location: 'Washington DC / Northern Virginia',
   links: {
     linkedin: 'https://www.linkedin.com/in/moeezsohail',
     github: 'https://github.com/moeezsohail',
-    site: 'https://moeezsohail.github.io'
+    site: 'https://moeezsohail.com'
   }
 } as const;
 
@@ -61,8 +60,7 @@ export const experience: ExperienceItem[] = [
     location: 'McLean, VA',
     role: 'Software Engineering Intern',
     range: 'Jun 2022 – Aug 2022',
-    summary:
-      'Improved GraphQL performance and frontend delivery workflows.',
+    summary: 'Improved GraphQL performance and frontend delivery workflows.',
     highlights: [
       'Refactored Apollo data-source patterns to improve GraphQL-to-REST caching and request efficiency.',
       'Built React tooling and test coverage to support refactors in a complex Instant Book UI.',
@@ -74,8 +72,7 @@ export const experience: ExperienceItem[] = [
     location: 'Charlottesville, VA',
     role: 'Undergraduate Teaching Assistant',
     range: 'Sep 2020 – May 2023',
-    summary:
-      'Supported student outcomes in core CS coursework at scale.',
+    summary: 'Supported student outcomes in core CS coursework at scale.',
     highlights: [
       'Supported Software Development Methods and Data Structures courses with recurring office hours and mentoring.',
       'Held 5+ office hours weekly and coached student groups on debugging, implementation, and algorithm fundamentals.'
@@ -136,13 +133,7 @@ export const projects: ProjectItem[] = [
       'Playwright',
       'Vercel'
     ],
-    coreStack: [
-      'Next.js',
-      'TypeScript',
-      'PostgreSQL',
-      'GraphQL',
-      'Stripe'
-    ],
+    coreStack: ['Next.js', 'TypeScript', 'PostgreSQL', 'GraphQL', 'Stripe'],
     opsQuality: ['Auth0', 'Resend', 'Playwright', 'Vercel'],
     href: 'https://humzaprints.com',
     featured: true
@@ -197,23 +188,36 @@ export const education = {
   degree: 'B.S. Computer Science',
   years: '2019 – 2023',
   detail: 'GPA 3.8 • Highest Distinction',
-  focus: 'Distributed systems, backend architecture, and full-stack product delivery.'
+  focus:
+    'Distributed systems, backend architecture, and full-stack product delivery.'
 };
 
 export const skills = {
-  roleTracks: ['Backend Engineer', 'Full-stack Engineer', 'Distributed Systems'],
+  roleTracks: [
+    'Backend Engineer',
+    'Full-stack Engineer',
+    'Distributed Systems'
+  ],
   groups: [
     {
       label: 'Backend & APIs',
       level: 'Primary',
-      description: 'Production service design, integrations, and transaction workflows.',
+      description:
+        'Production service design, integrations, and transaction workflows.',
       items: ['Java', 'Dropwizard', 'Spring Boot', 'GraphQL', 'REST', 'Node.js']
     },
     {
       label: 'Cloud & infrastructure',
       level: 'Primary',
-      description: 'AWS-first deployment and event-driven architecture patterns.',
-      items: ['AWS ECS', 'AWS Lambda', 'EventBridge', 'Step Functions', 'Docker']
+      description:
+        'AWS-first deployment and event-driven architecture patterns.',
+      items: [
+        'AWS ECS',
+        'AWS Lambda',
+        'EventBridge',
+        'Step Functions',
+        'Docker'
+      ]
     },
     {
       label: 'Frontend',

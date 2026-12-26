@@ -45,9 +45,14 @@ function SectionTitle({
 }
 
 export function HomePage() {
-  const navByLabel = Object.fromEntries(navIds.map((item) => [item.label, item.id]));
+  const navByLabel = Object.fromEntries(
+    navIds.map((item) => [item.label, item.id])
+  );
   const projectCategories = useMemo(
-    () => ['All', ...new Set(projects.map((project) => project.category).filter(Boolean))],
+    () => [
+      'All',
+      ...new Set(projects.map((project) => project.category).filter(Boolean))
+    ],
     []
   ) as ('All' | 'Commerce' | 'Collaboration' | 'Platform')[];
   const [activeCategory, setActiveCategory] = useState<
@@ -71,13 +76,10 @@ export function HomePage() {
     window.open(href, '_blank', 'noopener,noreferrer');
   };
 
+  // Content is visible by default. Only elements still below the viewport are
+  // hidden and then revealed. Runs again after filtering, which mounts new cards.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-reveal]')
-    );
-    if (!elements.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -91,9 +93,19 @@ export function HomePage() {
       { rootMargin: '0px 0px -2% 0px', threshold: 0.05 }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    document
+      .querySelectorAll<HTMLElement>('[data-reveal]:not(.reveal-in)')
+      .forEach((el) => {
+        const hidden = el.classList.contains('reveal');
+        if (!hidden && el.getBoundingClientRect().top < window.innerHeight) {
+          return;
+        }
+        el.classList.add('reveal');
+        observer.observe(el);
+      });
+
     return () => observer.disconnect();
-  }, []);
+  }, [activeCategory]);
 
   return (
     <>
@@ -172,7 +184,7 @@ export function HomePage() {
           <section
             id={navByLabel.About}
             aria-labelledby="about-heading"
-            className="reveal scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
+            className="scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
             data-reveal
           >
             <SectionTitle id="about-heading">About</SectionTitle>
@@ -195,7 +207,7 @@ export function HomePage() {
           <section
             id={navByLabel.Projects}
             aria-labelledby="proj-heading"
-            className="reveal scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
+            className="scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
             data-reveal
           >
             <SectionTitle id="proj-heading">Projects</SectionTitle>
@@ -218,7 +230,7 @@ export function HomePage() {
             </div>
             <ul className="mt-8 grid items-stretch gap-5 xl:grid-cols-2">
               {visibleProjects.map((proj) => (
-                <li key={proj.title} className="reveal h-full" data-reveal>
+                <li key={proj.title} className="h-full" data-reveal>
                   <div
                     className={
                       proj.featured
@@ -386,7 +398,8 @@ export function HomePage() {
                           </a>
                         ) : (
                           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                            Available for similar platform builds. Source code is proprietary.
+                            Available for similar platform builds. Source code
+                            is proprietary.
                           </span>
                         )}
                       </div>
@@ -400,7 +413,7 @@ export function HomePage() {
           <section
             id={navByLabel.Experience}
             aria-labelledby="exp-heading"
-            className="reveal scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
+            className="scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
             data-reveal
           >
             <SectionTitle id="exp-heading">Experience</SectionTitle>
@@ -408,7 +421,7 @@ export function HomePage() {
               {experience.map((job) => (
                 <li
                   key={`${job.company}-${job.role}-${job.range}`}
-                  className="reveal rounded-xl border border-[color-mix(in_oklab,var(--accent)_10%,var(--border))] bg-[color-mix(in_oklab,var(--surface)_92%,var(--accent)_8%)] p-4 sm:p-5"
+                  className="rounded-xl border border-[color-mix(in_oklab,var(--accent)_10%,var(--border))] bg-[color-mix(in_oklab,var(--surface)_92%,var(--accent)_8%)] p-4 sm:p-5"
                   data-reveal
                 >
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -456,7 +469,7 @@ export function HomePage() {
           <section
             id={navByLabel.Education}
             aria-labelledby="edu-heading"
-            className="reveal scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
+            className="scroll-mt-[max(7.25rem,calc(env(safe-area-inset-top,0px)+4.5rem))] sm:scroll-mt-28"
             data-reveal
           >
             <SectionTitle id="edu-heading">Education & skills</SectionTitle>
@@ -514,7 +527,9 @@ export function HomePage() {
                           key={`${group.label}-${item}`}
                           className="rounded-full px-3 py-1 text-xs font-semibold"
                           style={{
-                            background: warm ? 'var(--tag-bg-warm)' : 'var(--tag-bg)',
+                            background: warm
+                              ? 'var(--tag-bg-warm)'
+                              : 'var(--tag-bg)',
                             color: warm
                               ? 'var(--tag-text-warm)'
                               : 'var(--tag-text)'

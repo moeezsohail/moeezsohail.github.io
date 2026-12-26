@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { AmbientBackground } from '@/components/ambient-background';
+import { person } from '@/lib/content';
 import { Geist, Geist_Mono, Syne } from 'next/font/google';
 import './globals.css';
 
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   title: 'Moeez Sohail — Software Engineer',
   description:
     'Software engineer at Cvent. I build production web apps, backend systems, and commerce workflows with Next.js, TypeScript, Java, and AWS.',
-  metadataBase: new URL('https://moeezsohail.github.io'),
+  metadataBase: new URL(person.links.site),
   keywords: [
     'Moeez Sohail',
     'software engineer',
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     title: 'Moeez Sohail — Software Engineer',
     description:
       'Production-focused engineer building reliable backend systems and polished full-stack products.',
-    url: 'https://moeezsohail.github.io',
+    url: '/',
     siteName: 'Moeez Sohail',
     locale: 'en_US',
     type: 'website',
