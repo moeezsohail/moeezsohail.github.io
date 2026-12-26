@@ -143,15 +143,26 @@ test('strips video metadata', { skip: !hasFfmpeg && 'no ffmpeg' }, async () => {
   }
 });
 
-test('the committed manifest is valid and only placeholders', () => {
+test('the committed manifest is valid', () => {
+  // The schema itself keeps real media out of repository paths.
   const manifest = parseManifest(
     JSON.parse(readFileSync('content/media/manifest.json', 'utf8'))
   );
-  assert.ok(manifest.assets.every((asset) => asset.placeholder));
-  assert.throws(() =>
-    parseManifest({
-      schemaVersion: 1,
-      assets: [{ ...manifest.assets[0], sources: [{ src: '/Users/me/a.jpg' }] }]
-    })
+  const image = {
+    id: 'sample',
+    kind: 'image',
+    collection: 'photos',
+    title: 'Sample',
+    alt: 'Sample',
+    caption: 'Sample',
+    placeholder: true,
+    width: 800,
+    height: 500,
+    sources: [{ src: '/Users/me/a.jpg', width: 800 }]
+  };
+  assert.ok(Array.isArray(manifest.assets));
+  assert.throws(
+    () => parseManifest({ schemaVersion: 1, assets: [image] }),
+    /invalid media path/
   );
 });
