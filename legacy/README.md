@@ -12,7 +12,7 @@
 
 ## Implementation
 
-On the home page, there are three sections that show information about myself, my projects, and my skills. There are also links to my LinkedIn, Github, and my resume. On the side, there is a navigation bar to naviagte through the sections. 
+On the home page, there are three sections that show information about myself, my projects, and my skills. There are also links to my LinkedIn and Github. On the side, there is a navigation bar to naviagte through the sections. 
 
 ## Author Info
 

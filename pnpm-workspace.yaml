@@ -1,0 +1,4 @@
+# Dependency install scripts stay blocked unless a build proves one is needed.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
