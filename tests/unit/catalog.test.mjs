@@ -15,6 +15,7 @@ import { resolveAssets } from '../../lib/media/resolve.ts';
 import { parseManifest } from '../../lib/media/validate.ts';
 import { sanitizeCaptions } from '../../scripts/media/captions.mjs';
 import {
+  INDEX_KEY,
   loadPlan,
   plan,
   readIndex,
@@ -418,4 +419,33 @@ test('deleting during an upload never leaves an untracked file', async () => {
   await unpublish(store, 'race', { remove: true });
   assert.equal(await bucket.head(files[1].key), null);
   assert.ok(!('race' in (await readIndex(store)).index.assets));
+});
+
+test('two uploads at once cannot exceed the budget together', async () => {
+  const one = (id) => ({
+    assets: [{ id }],
+    files: [
+      {
+        key: `v1/${id}/${'f'.repeat(16)}/800.webp`,
+        id,
+        body: Buffer.alloc(100),
+        type: 'image/webp'
+      }
+    ]
+  });
+  const budget = storedBytes((await readIndex(store)).index) + 150;
+  let other = false;
+  const contended = {
+    ...store,
+    put: async (key, ...rest) => {
+      // Another upload reserves space between this one's read and write.
+      if (key === INDEX_KEY && !other) {
+        other = true;
+        await upload(store, one('first'), { budget });
+      }
+      return store.put(key, ...rest);
+    }
+  };
+  await assert.rejects(upload(contended, one('second'), { budget }), /budget/);
+  assert.equal(await bucket.head(one('second').files[0].key), null);
 });

@@ -2,7 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react';
 import { type AppId, appPath, apps, parseRoute } from '@/lib/apps';
 import { intro, person } from '@/lib/content';
 import {
@@ -22,6 +28,14 @@ import { Picture } from '../media/picture';
 import { Palette } from './palette';
 import { AppWindow } from './window';
 import { focusedApp, initialState, reduce } from './window-state';
+
+const wideQuery = '(min-width: 768px)';
+const isNarrow = () => !window.matchMedia(wideQuery).matches;
+function watchWidth(onChange: () => void) {
+  const query = window.matchMedia(wideQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
 
 export function Desktop({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -43,6 +57,10 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const focused = focusedApp(state);
   const visible = state.order.filter((id) => !state.minimized.includes(id));
   const home = pathname === '/';
+  // Phones show only the focused window, so a film elsewhere is out of sight.
+  const narrow = useSyncExternalStore(watchWidth, isNarrow, () => false);
+  const filmsShown =
+    visible.includes('films') && (!narrow || (focused === 'films' && !home));
   const wallpaper = wallpapers[backdrop % wallpapers.length];
 
   const go = (path: string) => router.push(path, { scroll: false });
@@ -52,7 +70,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'open', app });
     go(appPath(app));
     // Phones show one page at a time, so each app starts at its top.
-    if (!window.matchMedia('(min-width: 768px)').matches) {
+    if (!window.matchMedia(wideQuery).matches) {
       window.scrollTo(0, 0);
     }
   };
@@ -120,12 +138,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       case 'photos':
         return <PhotosApp selected={item} />;
       case 'films':
-        return (
-          <FilmsApp
-            selected={item ?? state.film}
-            active={visible.includes('films')}
-          />
-        );
+        return <FilmsApp selected={item ?? state.film} active={filmsShown} />;
       case 'projects':
         return <ProjectsApp />;
       case 'about':
@@ -282,7 +295,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey) return;
               event.preventDefault();
-              const wide = window.matchMedia('(min-width: 768px)').matches;
+              const wide = window.matchMedia(wideQuery).matches;
               if (wide && focused === app.id) leave('minimize', app.id);
               else open(app.id);
             }}

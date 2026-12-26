@@ -125,18 +125,6 @@ export async function upload(store, { assets, files }, options = {}) {
       files.filter((f) => f.id === id).map((f) => [f.key, f.body.length])
     );
 
-  const projected = structuredClone((await readIndex(store)).index);
-  for (const asset of assets) {
-    const entry = (projected.assets[asset.id] = entryOf(projected, asset.id));
-    entry.pending = { ...entry.pending, ...sizes(asset.id) };
-  }
-  const total = storedBytes(projected);
-  if (total > (options.budget ?? STORAGE_BUDGET)) {
-    throw new Error(
-      `Storage would reach ${(total / 1e9).toFixed(2)} GB, over the budget`
-    );
-  }
-
   // Marks this run; unpublishing clears it, which cancels the publication.
   const run = randomUUID();
 
@@ -155,6 +143,13 @@ export async function upload(store, { assets, files }, options = {}) {
         delete entry.retired?.[key];
         if (!(key in entry.objects)) (entry.pending ??= {})[key] = size;
       }
+    }
+    // Checked here, so a retry after someone else's write counts theirs too.
+    const total = storedBytes(index);
+    if (total > (options.budget ?? STORAGE_BUDGET)) {
+      throw new Error(
+        `Storage would reach ${(total / 1e9).toFixed(2)} GB, over the budget`
+      );
     }
   });
 

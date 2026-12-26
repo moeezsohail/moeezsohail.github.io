@@ -89,6 +89,21 @@ test('films play, seek and stop when their window goes away', async ({
   await expect.poll(paused).toBe(true);
 });
 
+test('a phone pauses the film when another app covers it', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'desktop windows stay visible behind others');
+  await open(page, '/films/');
+  const video = page.locator('video');
+  const paused = () => video.evaluate((v: HTMLVideoElement) => v.paused);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(paused).toBe(false);
+  await dock(page, 'About').click();
+  await expect(page).toHaveURL('/about/');
+  await expect.poll(paused).toBe(true);
+});
+
 test.describe('window controls', () => {
   test.skip(({ isMobile }) => !!isMobile, 'desktop only');
 
