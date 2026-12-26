@@ -7,19 +7,20 @@ import { Picture } from '../media/picture';
 const work = experience.find((job) => job.role === 'Software Engineer II')!;
 
 const entries = [
-  ...projects
-    .filter((project) => !project.hidden)
-    .map((project) => ({
-      title: project.title,
-      meta: `${project.category} · ${project.period}`,
-      summary: project.description,
-      stack: project.coreStack ?? project.tags,
-      href: project.href,
-      appStoreHref: project.appStoreHref,
-      image: `project-${project.title.toLowerCase().replaceAll(' ', '-')}`
-    })),
+  ...projects.map((project) => ({
+    title: project.title,
+    hidden: project.hidden,
+    meta: `${project.category} · ${project.period}`,
+    summary: project.description,
+    stack: project.coreStack ?? project.tags,
+    href: project.href,
+    appStoreHref: project.appStoreHref,
+    image: `project-${project.title.toLowerCase().replaceAll(' ', '-')}`
+  })),
   {
     title: 'Booking and checkout systems',
+    // Cvent work is shown in the Résumé only.
+    hidden: true,
     meta: `Distributed backend · ${work.company}`,
     summary:
       'Distributed booking and checkout systems built with Java, AWS and GraphQL.',
@@ -28,7 +29,7 @@ const entries = [
     appStoreHref: undefined,
     image: 'project-cvent'
   }
-];
+].filter((entry) => !entry.hidden);
 
 export function ProjectsApp() {
   return (

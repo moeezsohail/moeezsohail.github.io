@@ -95,7 +95,7 @@ export const experience: ExperienceItem[] = [
 export type ProjectItem = {
   title: string;
   period?: string;
-  category?: 'Commerce' | 'Collaboration' | 'Platform';
+  category?: 'Commerce' | 'Collaboration' | 'Platform' | 'Productivity';
   description: string;
   proof?: string;
   /** Short punchy bullets shown under the description */
@@ -186,6 +186,15 @@ export const projects: ProjectItem[] = [
     href: 'https://tripsova.com',
     appStoreHref: 'https://apps.apple.com/us/app/tripsova/id6762059023',
     featured: false
+  },
+  {
+    title: 'PomoStep',
+    period: 'Pre-release',
+    category: 'Productivity',
+    description:
+      'A focus timer with walking breaks for iPhone and Apple Watch: finish a session, then walk toward a step goal. No account needed. Coming soon to the App Store.',
+    tags: ['iOS', 'watchOS'],
+    href: 'https://pomostep.com/'
   }
 ];
 

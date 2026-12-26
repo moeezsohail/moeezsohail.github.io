@@ -271,7 +271,13 @@ test.describe('CQO 004 regressions', () => {
     const projects = win(page, 'Projects');
     await expect(projects.locator('.bullets')).toHaveCount(0);
     await expect(projects).not.toContainText('Tripsova');
-    await expect(projects).not.toContainText('Humza Prints');
+    await expect(projects.getByRole('heading', { level: 2 })).toHaveText([
+      'TripSova',
+      'PomoStep'
+    ]);
+    await expect(
+      projects.getByRole('link', { name: 'Visit PomoStep' })
+    ).toHaveAttribute('href', 'https://pomostep.com/');
     await expect(
       projects.getByRole('link', { name: 'Visit TripSova' })
     ).toHaveAttribute('href', 'https://tripsova.com');

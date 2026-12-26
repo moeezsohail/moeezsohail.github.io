@@ -55,6 +55,7 @@ const images = [
   ['photos', 'overcast-study', 'Overcast study', 'slate', 97, 'City'],
   ['projects', 'project-humza-prints', 'Humza Prints preview', 'amber', 101],
   ['projects', 'project-tripsova', 'TripSova preview', 'moss', 113],
+  ['projects', 'project-pomostep', 'PomoStep preview', 'dusk', 139],
   ['projects', 'project-cvent', 'Booking systems preview', 'slate', 127]
 ];
 
