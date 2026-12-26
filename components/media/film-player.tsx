@@ -15,7 +15,7 @@ export function FilmPlayer({
   active: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const player = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   // Captions start on whenever there is speech to follow.
@@ -46,8 +46,12 @@ export function FilmPlayer({
   };
 
   const fullscreen = () => {
-    if (stage.current?.requestFullscreen) {
-      stage.current.requestFullscreen().catch(() => {});
+    // The whole player, so its controls and chapters come along.
+    if (player.current?.requestFullscreen) {
+      const change = document.fullscreenElement
+        ? document.exitFullscreen()
+        : player.current.requestFullscreen();
+      change.catch(() => {});
     } else {
       // iPhone Safari only takes the video element itself fullscreen.
       (
@@ -59,8 +63,8 @@ export function FilmPlayer({
   };
 
   return (
-    <div className="player">
-      <div className="player-stage" ref={stage}>
+    <div className="player" ref={player}>
+      <div className="player-stage">
         <video
           ref={video}
           // Captions from the media host are only readable with CORS.

@@ -493,9 +493,19 @@ button {
     max-height: calc(100dvh - 58px - var(--dock-space) - var(--chrome-h));
   }
 }
-.player-stage:fullscreen video {
+.player:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.player:fullscreen .player-stage {
+  flex: 1;
+  min-height: 0;
+}
+.player:fullscreen .player-stage video {
   height: 100%;
   max-height: none;
+  aspect-ratio: auto;
 }
 .player-stage .pill {
   position: absolute;

@@ -104,6 +104,25 @@ test('a phone pauses the film when another app covers it', async ({
   await expect.poll(paused).toBe(true);
 });
 
+test('film controls stay usable in fullscreen', async ({ page }) => {
+  await open(page, '/films/film-ridge-pass/');
+  const toggle = page.getByRole('button', { name: 'Fullscreen' });
+  const inside = () =>
+    page.evaluate(() => {
+      const full = document.fullscreenElement;
+      return ['.player-bar', '.player-chapters', 'video'].every((part) =>
+        full?.querySelector(part)
+      );
+    });
+  await toggle.click();
+  await expect.poll(inside).toBe(true);
+  await expect(page.getByRole('button', { name: 'Captions' })).toBeInViewport();
+  await toggle.click();
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement === null))
+    .toBe(true);
+});
+
 test.describe('window controls', () => {
   test.skip(({ isMobile }) => !!isMobile, 'desktop only');
 
