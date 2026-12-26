@@ -302,6 +302,24 @@ test.describe('CQO 004 regressions', () => {
     await expect(search).toBeFocused();
   });
 
+  test('leaving a window reveals the open case study again', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    await page.goto('/projects/tripsova/');
+    await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+    for (const control of ['Close', 'Minimize']) {
+      await page.locator('#dock-about').click();
+      await expect(page).toHaveURL(/\/about\/$/);
+      await page
+        .locator('#window-about')
+        .getByRole('button', { name: new RegExp(`^${control}`) })
+        .click();
+      await expect(page).toHaveURL(/\/projects\/tripsova\/$/);
+    }
+  });
+
   test('controls in a background window keep the URL in step', async ({
     page,
     isMobile

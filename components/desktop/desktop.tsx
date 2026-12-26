@@ -73,7 +73,11 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const leave = (type: 'close' | 'minimize', app: AppId) => {
     const next = visible.filter((id) => id !== app).at(-1);
     dispatch({ type, app });
-    if (app === route?.app) go(next ? appPath(next) : '/');
+    if (app === route?.app) {
+      // Revealing Projects keeps the case study it was showing.
+      const item = next === 'projects' ? state.project : undefined;
+      go(next ? appPath(next, item) : '/');
+    }
     document.getElementById(`dock-${app}`)?.focus();
   };
 
