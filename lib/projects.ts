@@ -1,4 +1,4 @@
-// Project case studies. Every claim here should be checkable against the
+// Engineering projects. Every claim here should be checkable against the
 // project's own code or stated by the owner; add no metrics without a source.
 // This file is public: no private hosts, ports or infrastructure details.
 
@@ -22,10 +22,14 @@ export type Section = {
 export type Project = {
   slug: string;
   name: string;
+  /** Short product positioning, shown under the name and in the page title. */
+  positioning?: string;
+  /** Earlier addresses that still lead here. */
+  formerSlugs?: string[];
   tier: 'Flagship' | 'Featured' | 'Experiment';
   status: string;
   tagline: string;
-  /** The result worth knowing before opening the case study. */
+  /** The result worth knowing before opening the project. */
   outcome: string;
   stack: string[];
   cover?: Shot;
@@ -257,12 +261,14 @@ export const projects: Project[] = [
     links: []
   },
   {
-    slug: 'videoai',
-    name: 'VideoAI',
+    slug: 'locallens',
+    formerSlugs: ['videoai'],
+    name: 'LocalLens',
+    positioning: 'Local-first AI video discovery.',
     tier: 'Featured',
     status: 'Personal tool, runs locally',
     tagline:
-      'Search a personal video archive by what was said and what is on screen, with models running on my own machine.',
+      'Search hours of footage using natural language, visual content and spoken words. Your media stays local.',
     outcome:
       'Used to find footage for TripSova promotional videos and a Puerto Rico destination film.',
     stack: [
@@ -318,14 +324,14 @@ export const projects: Project[] = [
       {
         title: 'In the filmmaking workflow',
         paragraphs: [
-          'VideoAI has materially improved how I edit. Through the Homelab gateway, AI assistants can search the archive and look at matching frames. I have not measured retrieval accuracy or time saved.'
+          'LocalLens has materially improved how I edit. Through the Homelab gateway, AI assistants can search the archive and look at matching frames. I have not measured retrieval accuracy or time saved.'
         ]
       }
     ],
     shots: [],
     related: {
       slug: 'homelab',
-      note: 'VideoAI finds the footage. Homelab is how an AI assistant reaches it safely.'
+      note: 'LocalLens finds the footage. Homelab is how an AI assistant reaches it safely.'
     },
     links: [],
     film: {
@@ -360,7 +366,7 @@ export const projects: Project[] = [
       },
       {
         label: 'Services, local only',
-        nodes: ['VideoAI search', 'Photo library']
+        nodes: ['LocalLens search', 'Photo library']
       }
     ],
     sections: [
@@ -395,8 +401,8 @@ export const projects: Project[] = [
     ],
     shots: [],
     related: {
-      slug: 'videoai',
-      note: 'VideoAI provides the video search that this gateway exposes.'
+      slug: 'locallens',
+      note: 'LocalLens provides the video search that this gateway exposes.'
     },
     links: []
   },
@@ -456,4 +462,7 @@ export const projects: Project[] = [
 ];
 
 export const findProject = (slug?: string) =>
-  projects.find((project) => project.slug === slug);
+  projects.find(
+    (project) =>
+      project.slug === slug || project.formerSlugs?.includes(slug ?? '')
+  );

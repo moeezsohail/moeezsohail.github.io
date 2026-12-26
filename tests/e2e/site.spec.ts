@@ -182,7 +182,7 @@ test.describe('window controls', () => {
     await page.keyboard.press('Alt+Digit1');
     await expect(page).toHaveURL('/projects/');
     await page.keyboard.press('ControlOrMeta+k');
-    await page.getByRole('textbox', { name: 'Search commands' }).fill('résu');
+    await page.getByRole('combobox', { name: 'Search' }).fill('résu');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/resume/');
     await expect(win(page, 'Résumé')).toBeFocused();
@@ -267,19 +267,24 @@ test.describe('CQO 004 regressions', () => {
     await solid();
   });
 
-  test('every project card leads to its case study', async ({ page }) => {
+  test('every project card leads to its project page', async ({ page }) => {
     await open(page, '/projects/');
     const projects = win(page, 'Projects');
     await expect(projects.getByRole('heading', { level: 2 })).toHaveText([
       'TripSova',
       'Mission Control',
-      'VideoAI',
+      'LocalLens',
       'Homelab',
       'PomoStep'
     ]);
-    for (const name of ['TripSova', 'Mission Control', 'VideoAI', 'Homelab']) {
+    for (const name of [
+      'TripSova',
+      'Mission Control',
+      'LocalLens',
+      'Homelab'
+    ]) {
       await expect(
-        projects.getByRole('link', { name: `Read the ${name} case study` })
+        projects.getByRole('link', { name: `View the ${name} project` })
       ).toBeVisible();
     }
   });
@@ -289,7 +294,7 @@ test.describe('CQO 004 regressions', () => {
   }) => {
     await open(page, '/');
     const search = page.getByRole('button', { name: 'Search' });
-    const input = page.getByRole('textbox', { name: 'Search commands' });
+    const input = page.getByRole('combobox', { name: 'Search' });
     await search.click();
     await expect(input).toBeFocused();
     await expect(input).toHaveCSS('outline-offset', '-2px');
@@ -302,7 +307,7 @@ test.describe('CQO 004 regressions', () => {
     await expect(search).toBeFocused();
   });
 
-  test('leaving a window reveals the open case study again', async ({
+  test('leaving a window reveals the open project again', async ({
     page,
     isMobile
   }) => {
@@ -363,7 +368,7 @@ test.describe('CQO 004 regressions', () => {
       '/films/',
       '/about/',
       '/projects/',
-      '/projects/videoai/',
+      '/projects/locallens/',
       '/resume/',
       '/photos/first-light/'
     ]) {
@@ -402,7 +407,7 @@ for (const path of [
   '/projects/',
   '/projects/tripsova/',
   '/projects/mission-control/',
-  '/projects/videoai/',
+  '/projects/locallens/',
   '/projects/homelab/',
   '/projects/pomostep/',
   '/about/',
@@ -533,7 +538,7 @@ test.describe('film showcase', () => {
   });
 });
 
-test.describe('case studies', () => {
+test.describe('project pages', () => {
   test('open from the home page and lead back to the list', async ({
     page
   }) => {

@@ -9,10 +9,13 @@ const clock = (seconds: number) =>
 /** Mount with key={film.id} so each film starts fresh. */
 export function FilmPlayer({
   film,
-  active
+  active,
+  cue
 }: {
   film: VideoAsset;
   active: boolean;
+  /** Where to start, without playing. A new object seeks again. */
+  cue?: { time: number };
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const player = useRef<HTMLDivElement>(null);
@@ -37,6 +40,17 @@ export function FilmPlayer({
   useEffect(() => {
     if (!active) video.current?.pause();
   }, [active]);
+
+  // Show a requested moment in the controls, and begin playback there. Before
+  // the video has loaded, setting currentTime sets where it will start.
+  const [seenCue, setSeenCue] = useState<typeof cue>();
+  if (seenCue !== cue) {
+    setSeenCue(cue);
+    if (cue) setTime(cue.time);
+  }
+  useEffect(() => {
+    if (cue && video.current) video.current.currentTime = cue.time;
+  }, [cue]);
 
   const chapter = film.chapters.findLast((entry) => time >= entry.start);
 

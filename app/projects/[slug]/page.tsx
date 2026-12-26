@@ -5,7 +5,9 @@ import { findProject, projects } from '@/lib/projects';
 export const dynamicParams = false;
 
 export const generateStaticParams = () =>
-  projects.map(({ slug }) => ({ slug }));
+  projects.flatMap(({ slug, formerSlugs = [] }) =>
+    [slug, ...formerSlugs].map((each) => ({ slug: each }))
+  );
 
 export async function generateMetadata({
   params
@@ -16,8 +18,11 @@ export async function generateMetadata({
   const project = findProject(slug);
   if (!project) notFound();
   return pageMetadata(
-    `/projects/${slug}/`,
-    `${project.name} case study`,
+    // A former address names the current one as canonical.
+    `/projects/${project.slug}/`,
+    project.positioning
+      ? `${project.name} — ${project.positioning.replace(/\.$/, '')}`
+      : project.name,
     project.tagline
   );
 }
