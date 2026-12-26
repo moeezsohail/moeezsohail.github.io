@@ -396,6 +396,32 @@
           "width": 2400
         }
       ]
+    },
+    {
+      "id": "puerto-rico-sunday-rain",
+      "collection": "films",
+      "title": "Puerto Rico — Sunday Rain",
+      "alt": "A short travel film of Puerto Rico: a rainy drive, Old San Juan fortifications, rainforest, a waterfall, beaches and sunset",
+      "caption": "Puerto Rico. Music: “Sunday Rain” by CHRIS STASSY and Anil Aras.",
+      "placeholder": false,
+      "speech": false,
+      "kind": "video",
+      "chapters": [],
+      "width": 1920,
+      "height": 1080,
+      "duration": 44.86,
+      "poster": "v1/puerto-rico-sunday-rain/4a046817d458df31/poster.webp",
+      "sources": [
+        {
+          "src": "v1/puerto-rico-sunday-rain/b00421fe67e76a6d/720p.mp4",
+          "type": "video/mp4",
+          "media": "(max-width: 767px)"
+        },
+        {
+          "src": "v1/puerto-rico-sunday-rain/c0033b6e315c527e/1080p.mp4",
+          "type": "video/mp4"
+        }
+      ]
     }
   ]
 }
