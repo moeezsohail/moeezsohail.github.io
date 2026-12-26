@@ -83,6 +83,10 @@ export const experience: ExperienceItem[] = [
   }
 ];
 
+export const resumeHeadline = 'Backend-focused Full-Stack Software Engineer';
+
+export const resumePdf = '/Moeez-Sohail-Resume.pdf';
+
 export const resumeProjects = [
   {
     name: 'TripSova',
@@ -101,7 +105,7 @@ export const resumeProjects = [
     ]
   },
   {
-    name: 'VideoAI + Homelab',
+    name: 'LocalLens + Homelab',
     stack: 'Python, FastAPI, Whisper, CLIP, Docker',
     highlights: [
       'Built local speech and visual search over a personal video archive, exposed to AI assistants through a secure read-only gateway.'
@@ -148,7 +152,6 @@ export const skills = [
     items: [
       'PostgreSQL',
       'Microsoft SQL Server',
-      'DynamoDB',
       'SQLite',
       'OpenSearch',
       'RabbitMQ'
@@ -168,12 +171,7 @@ export const skills = [
   },
   {
     label: 'Observability & Operations',
-    items: [
-      'Datadog',
-      'PagerDuty',
-      'CloudWatch',
-      'production incident response'
-    ]
+    items: ['Datadog', 'PagerDuty', 'production incident response']
   }
 ];
 

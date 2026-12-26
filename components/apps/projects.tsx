@@ -17,7 +17,7 @@ export function ProjectsApp({ selected }: { selected?: string }) {
   const top = useRef<HTMLDivElement>(null);
   const shown = useRef(selected);
 
-  // Moving between the list and a case study starts at the top.
+  // Moving between the list and a project starts at the top.
   useEffect(() => {
     if (shown.current === selected) return;
     shown.current = selected;
@@ -29,7 +29,7 @@ export function ProjectsApp({ selected }: { selected?: string }) {
 
   return (
     <div className="projects" ref={top}>
-      {project ? <CaseStudy project={project} /> : <Showcase />}
+      {project ? <ProjectPage project={project} /> : <Showcase />}
     </div>
   );
 }
@@ -38,8 +38,8 @@ function Showcase() {
   return (
     <div className="pad stack">
       <p className="lead">
-        Products and systems I’ve built outside of work. Each case study covers
-        the problem, the architecture, the decisions and the limits.
+        Products and systems I’ve built outside of work. Each project page
+        covers the problem, the architecture, the decisions and the limits.
       </p>
       <div className="showcase">
         {projects.map((project) => (
@@ -81,7 +81,7 @@ function Showcase() {
                 href={appPath('projects', project.slug)}
                 scroll={false}
               >
-                Read the {project.name} case study
+                View the {project.name} project
               </Link>
             </div>
           </article>
@@ -91,7 +91,7 @@ function Showcase() {
   );
 }
 
-function CaseStudy({ project }: { project: Project }) {
+function ProjectPage({ project }: { project: Project }) {
   const film = films.find(({ id }) => id === project.film?.id);
   const related = findProject(project.related?.slug);
   const shots = [...(project.cover ? [project.cover] : []), ...project.shots];
@@ -105,6 +105,7 @@ function CaseStudy({ project }: { project: Project }) {
           {project.tier} · {project.status}
         </p>
         <h1>{project.name}</h1>
+        {project.positioning && <p className="title">{project.positioning}</p>}
         <p className="lead">{project.tagline}</p>
         <p className="card-outcome">{project.outcome}</p>
         <Tags names={project.stack} />

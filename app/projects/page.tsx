@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/metadata';
 export const metadata = pageMetadata(
   '/projects/',
   'Projects',
-  'Engineering case studies by Moeez Sohail: TripSova, Mission Control, VideoAI, Homelab and PomoStep.'
+  'Software projects by Moeez Sohail: TripSova, Mission Control, LocalLens, Homelab and PomoStep.'
 );
 
 export default function Page() {

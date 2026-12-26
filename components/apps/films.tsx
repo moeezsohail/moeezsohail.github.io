@@ -7,17 +7,24 @@ import { FilmPlayer } from '../media/film-player';
 
 export function FilmsApp({
   selected,
-  active
+  active,
+  cue
 }: {
   selected?: string;
   active: boolean;
+  cue?: { film: string; time: number };
 }) {
   const film = films.find((entry) => entry.id === selected) ?? films[0];
   if (!film) return <p className="pad">No films yet.</p>;
 
   return (
     <div className="films">
-      <FilmPlayer key={film.id} film={film} active={active} />
+      <FilmPlayer
+        key={film.id}
+        film={film}
+        active={active}
+        cue={cue?.film === film.id ? cue : undefined}
+      />
       <div className="film-info">
         <div className="film-heading">
           <h2 className="title">{film.title}</h2>

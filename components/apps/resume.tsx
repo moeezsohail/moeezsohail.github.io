@@ -4,11 +4,12 @@ import {
   education,
   experience,
   person,
+  resumeHeadline,
+  resumePdf,
   resumeProjects,
   skills
 } from '@/lib/content';
 
-export const resumePdf = '/Moeez-Sohail-Resume.pdf';
 const short = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
 
 // Also the source of the PDF: `pnpm resume:pdf` prints this page.
@@ -25,9 +26,7 @@ export function ResumeApp() {
       </div>
       <header>
         <h2 className="resume-name">{person.name}</h2>
-        <p className="resume-role">
-          Backend-focused Full-Stack Software Engineer
-        </p>
+        <p className="resume-role">{resumeHeadline}</p>
         <p className="resume-location">{person.location}</p>
         <ul className="resume-contact">
           <li>

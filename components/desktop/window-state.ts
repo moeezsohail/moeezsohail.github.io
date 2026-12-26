@@ -8,7 +8,7 @@ export type WindowState = {
   offsets: Partial<Record<AppId, { x: number; y: number }>>;
   /** Last film chosen, kept while the URL points elsewhere. */
   film?: string;
-  /** Open case study, kept while another window is in front. */
+  /** Open project, kept while another window is in front. */
   project?: string;
 };
 

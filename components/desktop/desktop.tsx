@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  Suspense,
   useEffect,
   useReducer,
   useRef,
@@ -19,7 +20,7 @@ import { ProjectsApp } from '../apps/projects';
 import { ResumeApp } from '../apps/resume';
 import { Home } from '../home/home';
 import { Icon } from '../icons';
-import { Palette } from './palette';
+import { Search } from './search';
 import { AppWindow } from './window';
 import { focusedApp, initialState, reduce } from './window-state';
 
@@ -31,6 +32,34 @@ function watchWidth(onChange: () => void) {
   return () => query.removeEventListener('change', onChange);
 }
 
+/** The film and second named by a link such as /films/<id>/?t=12. */
+function readCue(href: string) {
+  const url = new URL(href, 'http://site');
+  const film = parseRoute(url.pathname);
+  const t = url.searchParams.get('t');
+  const time = Number(t);
+  return film?.app === 'films' && film.item && t !== null && time >= 0
+    ? { film: film.item, time }
+    : undefined;
+}
+
+/**
+ * Reports the moment the address names, including after Back and Forward, which
+ * can change the query alone. Needs a Suspense boundary in a static export.
+ */
+function AddressCue({
+  onCue
+}: {
+  onCue: (cue: ReturnType<typeof readCue>) => void;
+}) {
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  useEffect(() => {
+    onCue(readCue(`${pathname}?${query}`));
+  }, [pathname, query, onCue]);
+  return null;
+}
+
 export function Desktop({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -39,6 +68,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   const [seenPath, setSeenPath] = useState(pathname);
   const [backdrop, setBackdrop] = useState(0);
   const [palette, setPalette] = useState(false);
+  // A moment in a film, named by the address or by a search result.
+  const [cue, setCue] = useState<ReturnType<typeof readCue>>();
   const [scrolled, setScrolled] = useState(false);
   const moveFocusTo = useRef<AppId | null>(null);
 
@@ -59,6 +90,23 @@ export function Desktop({ children }: { children: React.ReactNode }) {
 
   const go = (path: string) => router.push(path, { scroll: false });
 
+  // An address under an item's former name moves to the current one.
+  const movedTo = route?.moved ? appPath(route.app, route.item) : undefined;
+  useEffect(() => {
+    if (movedTo) router.replace(movedTo, { scroll: false });
+  }, [movedTo, router]);
+
+  /** Opens a search result and moves focus into its window. */
+  const select = (url: string) => {
+    const target = parseRoute(new URL(url, window.location.origin).pathname);
+    if (!target) return;
+    moveFocusTo.current = target.app;
+    // Set here too: choosing the current address again must seek again.
+    setCue(readCue(url));
+    go(url);
+    if (!window.matchMedia(wideQuery).matches) window.scrollTo(0, 0);
+  };
+
   const open = (app: AppId) => {
     moveFocusTo.current = app;
     dispatch({ type: 'open', app });
@@ -74,7 +122,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
     const next = visible.filter((id) => id !== app).at(-1);
     dispatch({ type, app });
     if (app === route?.app) {
-      // Revealing Projects keeps the case study it was showing.
+      // Revealing Projects keeps the project it was showing.
       const item = next === 'projects' ? state.project : undefined;
       go(next ? appPath(next, item) : '/');
     }
@@ -93,7 +141,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const app = moveFocusTo.current;
-    if (!app) return;
+    // A phone keeps the window hidden until the address has changed.
+    if (!app || route?.app !== app) return;
     moveFocusTo.current = null;
     document.getElementById(`window-${app}`)?.focus({ preventScroll: true });
   });
@@ -137,7 +186,13 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       case 'photos':
         return <PhotosApp selected={item} />;
       case 'films':
-        return <FilmsApp selected={item ?? state.film} active={filmsShown} />;
+        return (
+          <FilmsApp
+            selected={item ?? state.film}
+            active={filmsShown}
+            cue={cue}
+          />
+        );
       case 'projects':
         return (
           <ProjectsApp selected={route?.app === app ? item : state.project} />
@@ -173,6 +228,10 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       data-home={home || undefined}
       data-scrolled={scrolled || undefined}
     >
+      <Suspense>
+        <AddressCue onCue={setCue} />
+      </Suspense>
+
       <a className="skip-link" href="#content">
         Skip to content
       </a>
@@ -230,7 +289,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               hidden={state.minimized.includes(app.id)}
               maximized={state.maximized.includes(app.id)}
               offset={state.offsets[app.id]}
-              // A case study brings its own page heading.
+              // A project page brings its own page heading.
               heading={
                 route?.app !== app.id
                   ? 'h2'
@@ -293,7 +352,11 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       </nav>
 
       {palette && (
-        <Palette commands={commands} onClose={() => setPalette(false)} />
+        <Search
+          commands={commands}
+          onSelect={select}
+          onClose={() => setPalette(false)}
+        />
       )}
     </div>
   );
