@@ -105,12 +105,17 @@ export type ProjectItem = {
   opsQuality?: string[];
   href?: string;
   codeHref?: string;
+  appStoreHref?: string;
+  /** Keeps the entry here but leaves it off the site */
+  hidden?: boolean;
   featured?: boolean;
 };
 
 export const projects: ProjectItem[] = [
   {
     title: 'Humza Prints',
+    // Deployment is disabled; remove this line to restore the card.
+    hidden: true,
     period: '2026 – Present',
     category: 'Commerce',
     description:
@@ -178,7 +183,8 @@ export const projects: ProjectItem[] = [
       'Playwright + Jest',
       'Vercel'
     ],
-    href: 'https://tripsova.vercel.app/',
+    href: 'https://tripsova.com',
+    appStoreHref: 'https://apps.apple.com/us/app/tripsova/id6762059023',
     featured: false
   }
 ];

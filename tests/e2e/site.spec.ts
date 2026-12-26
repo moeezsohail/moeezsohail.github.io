@@ -271,12 +271,25 @@ test.describe('CQO 004 regressions', () => {
     const projects = win(page, 'Projects');
     await expect(projects.locator('.bullets')).toHaveCount(0);
     await expect(projects).not.toContainText('Tripsova');
+    await expect(projects).not.toContainText('Humza Prints');
+    await expect(
+      projects.getByRole('link', { name: 'Visit TripSova' })
+    ).toHaveAttribute('href', 'https://tripsova.com');
+    await expect(
+      projects.getByRole('link', { name: 'App Store' })
+    ).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/us/app/tripsova/id6762059023'
+    );
     for (const card of await projects.getByRole('article').all()) {
       expect((await card.innerText()).length).toBeLessThan(350);
       const box = (await card.boundingBox())!;
       const image = (await card.locator('img').boundingBox())!;
       expect(image.width / box.width).toBeGreaterThan(isMobile ? 0.95 : 0.5);
-      await expect(card.getByRole('link')).toHaveCount(1);
+      const title = await card.getByRole('heading').innerText();
+      await expect(card.getByRole('link')).toHaveCount(
+        title === 'TripSova' ? 2 : 1
+      );
     }
   });
 
@@ -363,7 +376,7 @@ test.describe('without JavaScript', () => {
 
   test('routes are prerendered and navigable', async ({ page }) => {
     await page.goto('/projects/');
-    await expect(win(page, 'Projects')).toContainText('Humza Prints');
+    await expect(win(page, 'Projects')).toContainText('TripSova');
     await dock(page, 'About').click();
     await expect(win(page, 'About')).toContainText('Cvent');
   });

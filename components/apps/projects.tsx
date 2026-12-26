@@ -7,14 +7,17 @@ import { Picture } from '../media/picture';
 const work = experience.find((job) => job.role === 'Software Engineer II')!;
 
 const entries = [
-  ...projects.map((project) => ({
-    title: project.title,
-    meta: `${project.category} · ${project.period}`,
-    summary: project.description,
-    stack: project.coreStack ?? project.tags,
-    href: project.href,
-    image: `project-${project.title.toLowerCase().replaceAll(' ', '-')}`
-  })),
+  ...projects
+    .filter((project) => !project.hidden)
+    .map((project) => ({
+      title: project.title,
+      meta: `${project.category} · ${project.period}`,
+      summary: project.description,
+      stack: project.coreStack ?? project.tags,
+      href: project.href,
+      appStoreHref: project.appStoreHref,
+      image: `project-${project.title.toLowerCase().replaceAll(' ', '-')}`
+    })),
   {
     title: 'Booking and checkout systems',
     meta: `Distributed backend · ${work.company}`,
@@ -22,6 +25,7 @@ const entries = [
       'Distributed booking and checkout systems built with Java, AWS and GraphQL.',
     stack: ['Java', 'Dropwizard', 'AWS', 'GraphQL'],
     href: undefined,
+    appStoreHref: undefined,
     image: 'project-cvent'
   }
 ];
@@ -57,24 +61,36 @@ export function ProjectsApp() {
                   </li>
                 ))}
               </ul>
-              {entry.href ? (
-                <a
-                  className="button button-primary"
-                  href={entry.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit {entry.title}
-                </a>
-              ) : (
-                <Link
-                  className="button"
-                  href={appPath('resume')}
-                  scroll={false}
-                >
-                  Experience in Résumé
-                </Link>
-              )}
+              <div className="row">
+                {entry.href ? (
+                  <a
+                    className="button button-primary"
+                    href={entry.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Visit {entry.title}
+                  </a>
+                ) : (
+                  <Link
+                    className="button"
+                    href={appPath('resume')}
+                    scroll={false}
+                  >
+                    Experience in Résumé
+                  </Link>
+                )}
+                {entry.appStoreHref && (
+                  <a
+                    className="button"
+                    href={entry.appStoreHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    App Store
+                  </a>
+                )}
+              </div>
             </div>
           </article>
         );
