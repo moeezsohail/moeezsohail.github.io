@@ -7,7 +7,7 @@ const blockedTypes =
 // Images already public on the live site; anything new must be a placeholder.
 const imageTypes = /\.(jpe?g|png|webp|gif|avif|heif|bmp)$/i;
 const published =
-  /^(legacy\/assets\/img\/(c\+\+|django|javafx|matlab)\.png|legacy\/assets\/img\/profile\.jpg|public\/profile_pic\.jpeg)$/;
+  /^(legacy\/assets\/img\/(c\+\+|django|javafx|matlab)\.png|legacy\/assets\/img\/profile\.jpg|public\/profile_pic\.jpeg|public\/brand\/(favicon-(16x16|32x32)-(light|dark)|apple-touch-icon(-light)?)\.png)$/;
 const textTypes =
   /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;

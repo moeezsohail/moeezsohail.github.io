@@ -14,7 +14,40 @@ export const metadata: Metadata = {
     default: `${person.name} — Software, photography and film`,
     template: `%s — ${person.name}`
   },
-  description: intro.copy
+  description: intro.copy,
+  icons: {
+    icon: [
+      {
+        url: '/brand/favicon-light.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: light)'
+      },
+      {
+        url: '/brand/favicon-dark.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: dark)'
+      },
+      {
+        url: '/brand/favicon-32x32-light.png',
+        sizes: '32x32',
+        type: 'image/png',
+        media: '(prefers-color-scheme: light)'
+      },
+      {
+        url: '/brand/favicon-32x32-dark.png',
+        sizes: '32x32',
+        type: 'image/png',
+        media: '(prefers-color-scheme: dark)'
+      }
+    ],
+    apple: [
+      {
+        url: '/brand/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png'
+      }
+    ]
+  }
 };
 
 export const viewport: Viewport = {

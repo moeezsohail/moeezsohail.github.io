@@ -172,10 +172,18 @@ button {
   padding: 16px 26px;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--inverse);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+}
+.brand img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 .quiet-button {
   padding: 5px 12px;

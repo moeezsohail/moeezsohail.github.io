@@ -192,7 +192,14 @@ export function Desktop({ children }: { children: React.ReactNode }) {
 
       <header className="topbar">
         <Link href="/" className="brand" onClick={clear}>
-          {person.name}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/ms-editorial-mark-dark.svg"
+            alt=""
+            width={20}
+            height={20}
+          />
+          <span>{person.name}</span>
         </Link>
         <div className="row">
           {hasPlaceholders && <span className="pill">PLACEHOLDER MEDIA</span>}

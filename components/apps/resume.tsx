@@ -7,7 +7,16 @@ export function ResumeApp() {
     <div className="pad stack reading resume">
       <div className="row between">
         <div>
-          <h2 className="title">{person.name}</h2>
+          <div className="row">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/ms-editorial-mark-light.svg"
+              alt=""
+              width={22}
+              height={22}
+            />
+            <h2 className="title">{person.name}</h2>
+          </div>
           <p>
             {person.location} ·{' '}
             <a href={`mailto:${person.email}`}>{person.email}</a>
