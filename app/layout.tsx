@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ variable: '--font-mono', subsets: ['latin'] });
 export const metadata: Metadata = {
   metadataBase: new URL(person.links.site),
   title: {
-    default: `${person.name} — Software, photography and film`,
+    default: `${person.name} — Software Engineer & Photographer`,
     template: `%s — ${person.name}`
   },
   description: intro.copy,

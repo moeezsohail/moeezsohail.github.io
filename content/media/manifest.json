@@ -2,414 +2,398 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "id": "wp-ridge",
-      "collection": "wallpapers",
-      "title": "Ridge",
-      "alt": "Placeholder artwork: ridge, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/wp-ridge-800-c18af108df.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/wp-ridge-1600-b0b594745b.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/wp-ridge-2400-6d0fb48ea6.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "wp-dawn",
-      "collection": "wallpapers",
-      "title": "Dawn",
-      "alt": "Placeholder artwork: dawn, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/wp-dawn-800-6965dfae75.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/wp-dawn-1600-d717858f4b.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/wp-dawn-2400-930d80bb9b.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "wp-amber",
-      "collection": "wallpapers",
-      "title": "Amber",
-      "alt": "Placeholder artwork: amber, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/wp-amber-800-2184d88a83.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/wp-amber-1600-4b464fa871.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/wp-amber-2400-e8ae3680d4.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "wp-moss",
-      "collection": "wallpapers",
-      "title": "Moss",
-      "alt": "Placeholder artwork: moss, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/wp-moss-800-099952924a.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/wp-moss-1600-71fd1e01cc.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/wp-moss-2400-cd0339fb83.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "blue-hour-ridge",
+      "id": "canopy-of-color",
       "collection": "photos",
-      "title": "Blue-hour ridge",
-      "alt": "Placeholder artwork: blue-hour ridge, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "category": "Travel",
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/blue-hour-ridge-800-20e7408b7f.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/blue-hour-ridge-1600-b01c94269e.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/blue-hour-ridge-2400-922d83bc1f.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "first-light",
-      "collection": "photos",
-      "title": "First light",
-      "alt": "Placeholder artwork: first light, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "category": "Travel",
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/first-light-800-3500beb3bf.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/first-light-1600-75bd71dd42.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/first-light-2400-77bc2d79d9.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "long-shadows",
-      "collection": "photos",
-      "title": "Long shadows",
-      "alt": "Placeholder artwork: long shadows, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
       "category": "Architecture",
+      "title": "Stained Glass",
+      "alt": "A vast stained glass canopy in every color above ferns and stone",
+      "caption": "El Nido de Quetzalcóatl, Mexico",
+      "placeholder": false,
       "kind": "image",
       "width": 2400,
-      "height": 1500,
+      "height": 1600,
       "sources": [
         {
-          "src": "/media/long-shadows-800-fc3305376f.webp",
+          "src": "v1/canopy-of-color/3f00abe8d0e36e15/800.webp",
           "width": 800
         },
         {
-          "src": "/media/long-shadows-1600-2e8d8eefac.webp",
+          "src": "v1/canopy-of-color/1804b275c85477a2/1600.webp",
           "width": 1600
         },
         {
-          "src": "/media/long-shadows-2400-0c4d5ae9e8.webp",
+          "src": "v1/canopy-of-color/5a89e9012863f46f/2400.webp",
           "width": 2400
         }
       ]
     },
     {
-      "id": "quiet-valley",
+      "id": "miami-sunset",
       "collection": "photos",
-      "title": "Quiet valley",
-      "alt": "Placeholder artwork: quiet valley, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "category": "Travel",
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/quiet-valley-800-26eef99f9e.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/quiet-valley-1600-c178324cd7.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/quiet-valley-2400-8a69ffc8b6.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "evening-road",
-      "collection": "photos",
-      "title": "Evening road",
-      "alt": "Placeholder artwork: evening road, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
-      "category": "Automotive",
-      "kind": "image",
-      "width": 2400,
-      "height": 1500,
-      "sources": [
-        {
-          "src": "/media/evening-road-800-83d9b0d6e5.webp",
-          "width": 800
-        },
-        {
-          "src": "/media/evening-road-1600-bae9e16e8a.webp",
-          "width": 1600
-        },
-        {
-          "src": "/media/evening-road-2400-2138b33ed9.webp",
-          "width": 2400
-        }
-      ]
-    },
-    {
-      "id": "overcast-study",
-      "collection": "photos",
-      "title": "Overcast study",
-      "alt": "Placeholder artwork: overcast study, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
       "category": "City",
+      "title": "Miami at Dusk",
+      "alt": "The sun setting behind the Miami skyline under heavy clouds, reflected on the bay",
+      "caption": "Miami, Florida",
+      "placeholder": false,
       "kind": "image",
       "width": 2400,
-      "height": 1500,
+      "height": 1600,
       "sources": [
         {
-          "src": "/media/overcast-study-800-625479c634.webp",
+          "src": "v1/miami-sunset/5cf431a877df6790/800.webp",
           "width": 800
         },
         {
-          "src": "/media/overcast-study-1600-8517ee8443.webp",
+          "src": "v1/miami-sunset/9036ec78f5e86c86/1600.webp",
           "width": 1600
         },
         {
-          "src": "/media/overcast-study-2400-470ad68829.webp",
+          "src": "v1/miami-sunset/c08fae9142b212c2/2400.webp",
           "width": 2400
         }
       ]
     },
     {
-      "id": "project-humza-prints",
-      "collection": "projects",
-      "title": "Humza Prints preview",
-      "alt": "Placeholder artwork: humza prints preview, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
+      "id": "biblioteca-vasconcelos",
+      "collection": "photos",
+      "category": "Architecture",
+      "title": "Hanging Stacks",
+      "alt": "Suspended steel bookshelves stacked above a library atrium",
+      "caption": "Biblioteca Vasconcelos, Mexico City",
+      "placeholder": false,
       "kind": "image",
       "width": 2400,
-      "height": 1500,
+      "height": 1600,
       "sources": [
         {
-          "src": "/media/project-humza-prints-800-6724bdf5ce.webp",
+          "src": "v1/biblioteca-vasconcelos/a9578468d042bcc1/800.webp",
           "width": 800
         },
         {
-          "src": "/media/project-humza-prints-1600-cda90dbd64.webp",
+          "src": "v1/biblioteca-vasconcelos/2703e402ed3ff00b/1600.webp",
           "width": 1600
         },
         {
-          "src": "/media/project-humza-prints-2400-b1fefb6d86.webp",
+          "src": "v1/biblioteca-vasconcelos/d34bb4c302fbc2f2/2400.webp",
           "width": 2400
         }
       ]
     },
     {
-      "id": "project-tripsova",
-      "collection": "projects",
-      "title": "TripSova preview",
-      "alt": "Placeholder artwork: tripsova preview, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
+      "id": "la-coca-falls",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "La Coca Falls",
+      "alt": "A waterfall running down dark rock, framed by rainforest ferns",
+      "caption": "El Yunque, Puerto Rico",
+      "placeholder": false,
       "kind": "image",
-      "width": 2400,
-      "height": 1500,
+      "width": 1600,
+      "height": 2400,
       "sources": [
         {
-          "src": "/media/project-tripsova-800-da52d5154b.webp",
+          "src": "v1/la-coca-falls/ee2666b314a12b34/800.webp",
           "width": 800
         },
         {
-          "src": "/media/project-tripsova-1600-f966cce367.webp",
+          "src": "v1/la-coca-falls/b20d1252fd627049/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "lisbon-tram-street",
+      "collection": "photos",
+      "category": "City",
+      "title": "Tram Tracks",
+      "alt": "A narrow street with tram rails and facades lit orange by low sun",
+      "caption": "Lisbon, Portugal",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/lisbon-tram-street/c2a59569c33ff9d4/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/lisbon-tram-street/12cd8756d0e12d87/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "i8-rooftop",
+      "collection": "photos",
+      "category": "Automotive",
+      "title": "Wings Up",
+      "alt": "A white BMW i8 with its doors raised on a parking deck at night",
+      "caption": "BMW i8 · Rooftop at night",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/i8-rooftop/6bf9db938c8fa41c/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/i8-rooftop/7a3ad2c8d3ccaea8/1600.webp",
           "width": 1600
         },
         {
-          "src": "/media/project-tripsova-2400-d63688eff8.webp",
+          "src": "v1/i8-rooftop/2c6f9c680d6e7059/2400.webp",
           "width": 2400
         }
       ]
     },
     {
-      "id": "project-cvent",
-      "collection": "projects",
-      "title": "Booking systems preview",
-      "alt": "Placeholder artwork: booking systems preview, drawn layered hills under a plain sky",
-      "caption": "Synthetic placeholder, not a photograph.",
-      "placeholder": true,
+      "id": "barcelona-cathedral",
+      "collection": "photos",
+      "category": "Architecture",
+      "title": "Cathedral at Blue Hour",
+      "alt": "The Gothic front of Barcelona Cathedral against a deep blue sky",
+      "caption": "Barcelona, Spain",
+      "placeholder": false,
       "kind": "image",
       "width": 2400,
-      "height": 1500,
+      "height": 1920,
       "sources": [
         {
-          "src": "/media/project-cvent-800-749a086f83.webp",
+          "src": "v1/barcelona-cathedral/9e5939fccd692a27/800.webp",
           "width": 800
         },
         {
-          "src": "/media/project-cvent-1600-1ed82a7ce6.webp",
+          "src": "v1/barcelona-cathedral/4e0ec0fb8d4143ae/1600.webp",
           "width": 1600
         },
         {
-          "src": "/media/project-cvent-2400-7b1f56bddc.webp",
+          "src": "v1/barcelona-cathedral/f80fd648a196a709/2400.webp",
           "width": 2400
         }
       ]
     },
     {
-      "id": "film-ridge-pass",
-      "collection": "films",
-      "title": "Ridge pass",
-      "alt": "Placeholder clip: slow zoom over drawn hills titled Ridge pass",
-      "caption": "Synthetic placeholder clip, silent.",
-      "placeholder": true,
-      "speech": false,
-      "kind": "video",
-      "chapters": [
-        {
-          "title": "Opening",
-          "start": 0
-        },
-        {
-          "title": "Middle",
-          "start": 4
-        },
-        {
-          "title": "Ending",
-          "start": 8
-        }
-      ],
-      "width": 1280,
-      "height": 720,
-      "duration": 12,
-      "poster": "/media/film-ridge-pass-poster-010eee43ab.webp",
+      "id": "pelican-pier",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "On the Rail",
+      "alt": "A brown pelican standing on a wooden rail with the ocean behind",
+      "caption": "Dania Beach, Florida",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1920,
+      "height": 2400,
       "sources": [
         {
-          "src": "/media/film-ridge-pass-293789f8c3.webm",
-          "type": "video/webm"
+          "src": "v1/pelican-pier/1e42e8e77f5b7ea6/800.webp",
+          "width": 800
         },
         {
-          "src": "/media/film-ridge-pass-ad07660f86.mp4",
-          "type": "video/mp4"
+          "src": "v1/pelican-pier/c8d6c9dc90a74f22/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/pelican-pier/7e921479a541affc/2400.webp",
+          "width": 1920
         }
-      ],
-      "captions": {
-        "src": "/media/film-ridge-pass-captions-14f00fc63e.vtt",
-        "srclang": "en",
-        "label": "English"
-      }
+      ]
     },
     {
-      "id": "film-evening-light",
-      "collection": "films",
-      "title": "Evening light",
-      "alt": "Placeholder clip: slow zoom over drawn hills titled Evening light",
-      "caption": "Synthetic placeholder clip, silent.",
-      "placeholder": true,
-      "speech": false,
-      "kind": "video",
-      "chapters": [
-        {
-          "title": "Opening",
-          "start": 0
-        },
-        {
-          "title": "Middle",
-          "start": 4
-        },
-        {
-          "title": "Ending",
-          "start": 8
-        }
-      ],
-      "width": 1280,
-      "height": 720,
-      "duration": 12,
-      "poster": "/media/film-evening-light-poster-271ee40b05.webp",
+      "id": "old-san-juan-fort",
+      "collection": "photos",
+      "category": "Travel",
+      "title": "Where Stone Meets Sea",
+      "alt": "Old brick fortifications above rocks and breaking surf, seen from above",
+      "caption": "Old San Juan, Puerto Rico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
       "sources": [
         {
-          "src": "/media/film-evening-light-af457369fb.webm",
-          "type": "video/webm"
+          "src": "v1/old-san-juan-fort/2e08e418d957301b/800.webp",
+          "width": 800
         },
         {
-          "src": "/media/film-evening-light-1986144e3e.mp4",
-          "type": "video/mp4"
+          "src": "v1/old-san-juan-fort/5392998e4f232431/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "montserrat-funicular",
+      "collection": "photos",
+      "category": "Travel",
+      "title": "The Way Up",
+      "alt": "A funicular track climbing a steep green gorge between rock towers",
+      "caption": "Montserrat, Spain",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/montserrat-funicular/259936bcda06176b/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/montserrat-funicular/76c7be8a56fc4fec/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "lisbon-morning-moon",
+      "collection": "photos",
+      "category": "City",
+      "title": "Morning Moon",
+      "alt": "Yellow and white houses in low sun with the moon still up",
+      "caption": "Lisbon, Portugal",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/lisbon-morning-moon/e976a423c44684ff/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/lisbon-morning-moon/f07e5af25f636edc/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/lisbon-morning-moon/e0f0d9872702a8d8/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "el-yunque-ridges",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "El Yunque",
+      "alt": "Layers of forested mountains under low cloud",
+      "caption": "Puerto Rico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/el-yunque-ridges/5b1570408ce801fe/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/el-yunque-ridges/8f231d6e6b77c5a7/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/el-yunque-ridges/4b5f0aff9e58fd97/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-el-yunque",
+      "collection": "wallpapers",
+      "title": "El Yunque",
+      "alt": "Forested mountains under low cloud",
+      "caption": "El Yunque",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-el-yunque/5b1570408ce801fe/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-el-yunque/8f231d6e6b77c5a7/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-el-yunque/4b5f0aff9e58fd97/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-lisbon",
+      "collection": "wallpapers",
+      "title": "Lisbon",
+      "alt": "Houses in low sun beneath the moon",
+      "caption": "Lisbon",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-lisbon/e976a423c44684ff/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-lisbon/f07e5af25f636edc/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-lisbon/e0f0d9872702a8d8/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-miami",
+      "collection": "wallpapers",
+      "title": "Miami",
+      "alt": "Sunset behind the Miami skyline",
+      "caption": "Miami",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-miami/5cf431a877df6790/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-miami/9036ec78f5e86c86/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-miami/c08fae9142b212c2/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-canopy",
+      "collection": "wallpapers",
+      "title": "Stained Glass",
+      "alt": "A stained glass canopy",
+      "caption": "Stained Glass",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-canopy/3f00abe8d0e36e15/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-canopy/1804b275c85477a2/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-canopy/5a89e9012863f46f/2400.webp",
+          "width": 2400
         }
       ]
     }

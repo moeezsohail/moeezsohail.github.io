@@ -9,6 +9,11 @@ export const apps = [
 ] as const;
 
 export type AppId = (typeof apps)[number]['id'];
+
+/** The apps offered in navigation. Films stays hidden until there is one. */
+export const navApps = apps.filter(
+  (app) => app.id !== 'films' || films.length > 0
+);
 export type Route = { app: AppId; item?: string };
 
 export const appPath = (app: AppId, item?: string) =>

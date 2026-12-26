@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore
 } from 'react';
-import { type AppId, appPath, apps, parseRoute } from '@/lib/apps';
+import { type AppId, appPath, apps, navApps, parseRoute } from '@/lib/apps';
 import { intro, person } from '@/lib/content';
 import {
   hasPlaceholders,
@@ -117,7 +117,8 @@ export function Desktop({ children }: { children: React.ReactNode }) {
         setPalette(true);
       } else if (event.altKey && /^Digit[1-5]$/.test(event.code)) {
         event.preventDefault();
-        open(apps[Number(event.code.slice(5)) - 1].id);
+        const app = navApps[Number(event.code.slice(5)) - 1];
+        if (app) open(app.id);
       } else if (
         event.key === 'Escape' &&
         focused &&
@@ -149,7 +150,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
   };
 
   const commands = [
-    ...apps.map((app) => ({
+    ...navApps.map((app) => ({
       label: `Open ${app.label}`,
       run: () => open(app.id)
     })),
@@ -224,9 +225,11 @@ export function Desktop({ children }: { children: React.ReactNode }) {
               <Link className="intro-link primary" href={appPath('photos')}>
                 Open Photos
               </Link>
-              <Link className="intro-link" href={appPath('films')}>
-                Watch Films
-              </Link>
+              {navApps.some((app) => app.id === 'films') && (
+                <Link className="intro-link" href={appPath('films')}>
+                  Watch Films
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -291,7 +294,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
       )}
 
       <nav className="dock" aria-label="Applications">
-        {apps.map((app) => (
+        {navApps.map((app) => (
           <Link
             key={app.id}
             id={`dock-${app.id}`}

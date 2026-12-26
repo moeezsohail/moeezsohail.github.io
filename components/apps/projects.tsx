@@ -19,7 +19,7 @@ const entries = [
     title: 'Booking and checkout systems',
     meta: `Distributed backend · ${work.company}`,
     summary:
-      'Booking and checkout services across a distributed Java and AWS stack.',
+      'Distributed booking and checkout systems built with Java, AWS and GraphQL.',
     stack: ['Java', 'Dropwizard', 'AWS', 'GraphQL'],
     href: undefined,
     image: 'project-cvent'

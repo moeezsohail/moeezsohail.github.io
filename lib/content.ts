@@ -14,8 +14,8 @@ export const person = {
 
 export const about = {
   paragraphs: [
-    'By day, I work as a software engineer at Cvent, building booking and checkout systems in distributed microservice environments (Java, AWS, PostgreSQL, GraphQL).',
-    'Outside of engineering, I’m developing my eye for photography and filmmaking: automotive, architectural and travel frames, short videos and simple, thoughtful edits.'
+    'I’m a Software Engineer II at Cvent, working on booking and checkout systems across Java, AWS and distributed services.',
+    'Outside of work, I build personal software projects, travel, and explore photography and filmmaking, with a particular interest in architecture, landscapes and automotive photography.'
   ]
 };
 
@@ -114,7 +114,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Commerce',
     description:
-      'A live storefront for custom framing and automotive fine-art prints, with checkout and order fulfillment.',
+      'An e-commerce platform for custom framing and automotive fine-art prints, with integrated payments and order fulfillment.',
     proof:
       'Production commerce stack with active customer usage, order lifecycle automation, and admin operations tooling.',
     highlights: [
@@ -143,7 +143,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Collaboration',
     description:
-      'A shared workspace where friends plan trips together, from early ideas to completed journeys.',
+      'A collaborative travel planning platform that helps friends organize trips together.',
     proof:
       'Live collaborative planning app with authenticated sharing, role-based access, and operational notification workflows.',
     highlights: [
@@ -242,6 +242,6 @@ export const skills = {
 };
 
 export const intro = {
-  roleLine: 'Software engineer exploring photography and filmmaking',
-  copy: 'Software engineer building web systems, while learning to document light, places, and motion through photography and short film.'
+  roleLine: 'Software engineer · Photography & filmmaking',
+  copy: 'I build software, explore new places, and capture them through photography and filmmaking.'
 };
