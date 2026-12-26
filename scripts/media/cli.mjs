@@ -1,6 +1,6 @@
 // Media publishing. Nothing reaches Cloudflare except through `upload` and
 // `unpublish` with --env staging or production. See docs/media.md.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -127,6 +127,18 @@ export async function main(argv) {
     const id = needs(target, 'id');
     if (values.delete && values.confirm !== id) {
       throw new Error(`Deleting is permanent: add --confirm ${id}`);
+    }
+    // Committed placeholders were never uploaded: only the site lists them.
+    const listed = existsSync(manifestPath)
+      ? JSON.parse(readFileSync(manifestPath, 'utf8')).assets
+      : [];
+    if (
+      values.env === 'production' &&
+      listed.some((asset) => asset.id === id && asset.placeholder)
+    ) {
+      record([], [id]);
+      console.log(`Removed placeholder ${id}. Commit the changes.`);
+      return;
     }
     const done = await withStore((store) =>
       unpublish(store, id, { remove: values.delete })

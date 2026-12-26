@@ -118,6 +118,14 @@ This uses a simulated Worker and bucket stored under `workers/media/.wrangler`.
 
 ## Placeholders
 
+Uploading does not remove the placeholders already on the site. Remove each one
+you have replaced; no credentials are needed, and it cannot be uploaded again
+without recreating it:
+
+```bash
+pnpm media unpublish first-light --env production
+```
+
 `pnpm media:fixtures` recreates the synthetic media in `public/media`
 (`pnpm media local <folder>` does the same for your own placeholders). The
 repository is public, so only items marked `"placeholder": true` may be written

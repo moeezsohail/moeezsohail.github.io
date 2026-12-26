@@ -507,3 +507,36 @@ test('an upload cannot start while its id is being deleted', async () => {
   // Once finished, the id can be used again.
   assert.equal((await upload(store, { assets: [asset], files })).uploaded, 1);
 });
+
+test('a committed placeholder is removed without touching the bucket', async () => {
+  const site = mkdtempSync(join(root, 'site-'));
+  const manifest = join(site, 'content/media/manifest.json');
+  const media = join(site, 'public/media');
+  mkdirSync(media, { recursive: true });
+  writeFileSync(join(media, 'stand-in.webp'), 'x');
+  writeManifest(manifest, [
+    {
+      id: 'stand-in',
+      kind: 'image',
+      collection: 'photos',
+      title: 'X',
+      alt: 'X',
+      caption: 'X',
+      placeholder: true,
+      width: 800,
+      height: 500,
+      sources: [{ src: '/media/stand-in.webp', width: 800 }]
+    }
+  ]);
+  // No production credentials exist here, so opening the store would throw.
+  await main([
+    'unpublish',
+    'stand-in',
+    '--env',
+    'production',
+    '--manifest',
+    manifest
+  ]);
+  assert.deepEqual(JSON.parse(readFileSync(manifest, 'utf8')).assets, []);
+  assert.deepEqual(readdirSync(media), []);
+});

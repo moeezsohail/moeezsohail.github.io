@@ -147,6 +147,11 @@ Look through `.media-out/`, then upload exactly those files:
 pnpm media upload --env production --approve <digest>
 ```
 
+Then remove the placeholder photos, one command each:
+`pnpm media unpublish <id> --env production` for `blue-hour-ridge`,
+`first-light`, `long-shadows`, `quiet-valley`, `evening-road` and
+`overcast-study`.
+
 Set the GitHub Actions variable `MEDIA_BASE_URL` to
 `https://media.moeezsohail.com` (public, not a secret), commit the manifest and
 open a pull request. CI fails if the site refers to a file that is not being
