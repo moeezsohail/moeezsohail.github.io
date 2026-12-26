@@ -32,6 +32,17 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pnpm test:unit
+      - run: pnpm media verify
+        env:
+          NEXT_PUBLIC_MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_MEDIA_BASE_URL: ${{ vars.MEDIA_BASE_URL }}
+      # The build above checks the real site. Browser tests run against
+      # synthetic media only, so publishing never changes what they see.
+      - run: rm content/media/manifest.json && pnpm media:fixtures
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

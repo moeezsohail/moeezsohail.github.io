@@ -14,8 +14,8 @@ export const person = {
 
 export const about = {
   paragraphs: [
-    'Software engineer at Cvent building booking and checkout systems in distributed microservice environments.',
-    'I specialize in production-ready backend systems (Java, AWS, PostgreSQL, GraphQL) and ship polished full-stack products with clear business outcomes.'
+    'I’m a Software Engineer II at Cvent, working on booking and checkout systems across Java, AWS and distributed services.',
+    'Outside of work, I build personal software projects, travel, and explore photography and filmmaking, with a particular interest in architecture, landscapes and automotive photography.'
   ]
 };
 
@@ -114,7 +114,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Commerce',
     description:
-      'I designed and shipped humzaprints.com from first commit to live sales: a production storefront for custom framing and automotive fine-art prints with real checkout, fulfillment workflows, and repeat customers.',
+      'An e-commerce platform for custom framing and automotive fine-art prints, with integrated payments and order fulfillment.',
     proof:
       'Production commerce stack with active customer usage, order lifecycle automation, and admin operations tooling.',
     highlights: [
@@ -143,7 +143,7 @@ export const projects: ProjectItem[] = [
     period: '2026 – Present',
     category: 'Collaboration',
     description:
-      'I designed and shipped Tripsova as a production-ready collaborative travel planning app: a shared workspace where people organize trip ideas, upcoming plans, and completed journeys while coordinating with friends.',
+      'A collaborative travel planning platform that helps friends organize trips together.',
     proof:
       'Live collaborative planning app with authenticated sharing, role-based access, and operational notification workflows.',
     highlights: [
@@ -241,9 +241,7 @@ export const skills = {
   alsoWorkedWith: ['Auth0', 'Stripe', 'Resend', 'Playwright']
 };
 
-export const navIds = [
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' }
-] as const;
+export const intro = {
+  roleLine: 'Software engineer · Photography & filmmaking',
+  copy: 'I build software, explore new places, and capture them through photography and filmmaking.'
+};

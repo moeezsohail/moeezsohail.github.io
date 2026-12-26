@@ -1,0 +1,23 @@
+{
+  // The local simulation used by `pnpm media:worker`. Never deployed.
+  "name": "portfolio-media-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "portfolio-media-local" }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://localhost:4317,http://127.0.0.1:4317",
+    "INDEX_TTL": "2"
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "5000",
+      "simple": { "limit": 1000, "period": 60 }
+    }
+  ]
+}

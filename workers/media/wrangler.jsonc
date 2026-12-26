@@ -1,0 +1,56 @@
+{
+  // Staging and production only; local simulation is wrangler.local.jsonc.
+  // Deploying either needs owner approval: see docs/media-deployment.md.
+  // Do not enable Workers Caching ("cache"): it would answer without running
+  // the Worker, so unpublished files would stay served.
+  "name": "portfolio-media",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "staging": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "media-staging.moeezsohail.com", "custom_domain": true }
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "portfolio-media-staging" }
+      ],
+      "vars": {
+        "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:4317",
+        "INDEX_TTL": "60"
+      },
+      "ratelimits": [
+        {
+          "name": "RATE_LIMITER",
+          "namespace_id": "5001",
+          "simple": { "limit": 600, "period": 60 }
+        }
+      ],
+      "observability": { "enabled": true, "head_sampling_rate": 1 }
+    },
+    "production": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "media.moeezsohail.com", "custom_domain": true }],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "portfolio-media-prod" }
+      ],
+      "vars": {
+        "ALLOWED_ORIGINS": "https://moeezsohail.com",
+        "INDEX_TTL": "60"
+      },
+      "ratelimits": [
+        {
+          "name": "RATE_LIMITER",
+          "namespace_id": "5002",
+          "simple": { "limit": 600, "period": 60 }
+        }
+      ],
+      "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+    }
+  }
+}

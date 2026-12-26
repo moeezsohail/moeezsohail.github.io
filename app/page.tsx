@@ -1,10 +1,9 @@
-import { HomePage } from '@/components/home-page';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  alternates: { canonical: '/' }
+export const metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { url: '/', type: 'website' }
 };
 
+// The desktop is rendered by the layout, from the URL.
 export default function Page() {
-  return <HomePage />;
+  return null;
 }

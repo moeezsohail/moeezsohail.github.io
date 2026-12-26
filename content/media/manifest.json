@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "canopy-of-color",
+      "collection": "photos",
+      "category": "Architecture",
+      "title": "Stained Glass",
+      "alt": "A vast stained glass canopy in every color above ferns and stone",
+      "caption": "El Nido de Quetzalcóatl, Mexico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/canopy-of-color/3f00abe8d0e36e15/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/canopy-of-color/1804b275c85477a2/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/canopy-of-color/5a89e9012863f46f/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "miami-sunset",
+      "collection": "photos",
+      "category": "City",
+      "title": "Miami at Dusk",
+      "alt": "The sun setting behind the Miami skyline under heavy clouds, reflected on the bay",
+      "caption": "Miami, Florida",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/miami-sunset/5cf431a877df6790/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/miami-sunset/9036ec78f5e86c86/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/miami-sunset/c08fae9142b212c2/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "biblioteca-vasconcelos",
+      "collection": "photos",
+      "category": "Architecture",
+      "title": "Hanging Stacks",
+      "alt": "Suspended steel bookshelves stacked above a library atrium",
+      "caption": "Biblioteca Vasconcelos, Mexico City",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/biblioteca-vasconcelos/a9578468d042bcc1/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/biblioteca-vasconcelos/2703e402ed3ff00b/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/biblioteca-vasconcelos/d34bb4c302fbc2f2/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "la-coca-falls",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "La Coca Falls",
+      "alt": "A waterfall running down dark rock, framed by rainforest ferns",
+      "caption": "El Yunque, Puerto Rico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/la-coca-falls/ee2666b314a12b34/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/la-coca-falls/b20d1252fd627049/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "lisbon-tram-street",
+      "collection": "photos",
+      "category": "City",
+      "title": "Tram Tracks",
+      "alt": "A narrow street with tram rails and facades lit orange by low sun",
+      "caption": "Lisbon, Portugal",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/lisbon-tram-street/c2a59569c33ff9d4/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/lisbon-tram-street/12cd8756d0e12d87/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "i8-rooftop",
+      "collection": "photos",
+      "category": "Automotive",
+      "title": "Wings Up",
+      "alt": "A white BMW i8 with its doors raised on a parking deck at night",
+      "caption": "BMW i8 · Rooftop at night",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/i8-rooftop/6bf9db938c8fa41c/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/i8-rooftop/7a3ad2c8d3ccaea8/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/i8-rooftop/2c6f9c680d6e7059/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "barcelona-cathedral",
+      "collection": "photos",
+      "category": "Architecture",
+      "title": "Cathedral at Blue Hour",
+      "alt": "The Gothic front of Barcelona Cathedral against a deep blue sky",
+      "caption": "Barcelona, Spain",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1920,
+      "sources": [
+        {
+          "src": "v1/barcelona-cathedral/9e5939fccd692a27/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/barcelona-cathedral/4e0ec0fb8d4143ae/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/barcelona-cathedral/f80fd648a196a709/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "pelican-pier",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "On the Rail",
+      "alt": "A brown pelican standing on a wooden rail with the ocean behind",
+      "caption": "Dania Beach, Florida",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1920,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/pelican-pier/1e42e8e77f5b7ea6/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/pelican-pier/c8d6c9dc90a74f22/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/pelican-pier/7e921479a541affc/2400.webp",
+          "width": 1920
+        }
+      ]
+    },
+    {
+      "id": "old-san-juan-fort",
+      "collection": "photos",
+      "category": "Travel",
+      "title": "Where Stone Meets Sea",
+      "alt": "Old brick fortifications above rocks and breaking surf, seen from above",
+      "caption": "Old San Juan, Puerto Rico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/old-san-juan-fort/2e08e418d957301b/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/old-san-juan-fort/5392998e4f232431/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "montserrat-funicular",
+      "collection": "photos",
+      "category": "Travel",
+      "title": "The Way Up",
+      "alt": "A funicular track climbing a steep green gorge between rock towers",
+      "caption": "Montserrat, Spain",
+      "placeholder": false,
+      "kind": "image",
+      "width": 1600,
+      "height": 2400,
+      "sources": [
+        {
+          "src": "v1/montserrat-funicular/259936bcda06176b/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/montserrat-funicular/76c7be8a56fc4fec/1600.webp",
+          "width": 1600
+        }
+      ]
+    },
+    {
+      "id": "lisbon-morning-moon",
+      "collection": "photos",
+      "category": "City",
+      "title": "Morning Moon",
+      "alt": "Yellow and white houses in low sun with the moon still up",
+      "caption": "Lisbon, Portugal",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/lisbon-morning-moon/e976a423c44684ff/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/lisbon-morning-moon/f07e5af25f636edc/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/lisbon-morning-moon/e0f0d9872702a8d8/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "el-yunque-ridges",
+      "collection": "photos",
+      "category": "Nature",
+      "title": "El Yunque",
+      "alt": "Layers of forested mountains under low cloud",
+      "caption": "Puerto Rico",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/el-yunque-ridges/5b1570408ce801fe/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/el-yunque-ridges/8f231d6e6b77c5a7/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/el-yunque-ridges/4b5f0aff9e58fd97/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-el-yunque",
+      "collection": "wallpapers",
+      "title": "El Yunque",
+      "alt": "Forested mountains under low cloud",
+      "caption": "El Yunque",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-el-yunque/5b1570408ce801fe/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-el-yunque/8f231d6e6b77c5a7/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-el-yunque/4b5f0aff9e58fd97/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-lisbon",
+      "collection": "wallpapers",
+      "title": "Lisbon",
+      "alt": "Houses in low sun beneath the moon",
+      "caption": "Lisbon",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-lisbon/e976a423c44684ff/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-lisbon/f07e5af25f636edc/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-lisbon/e0f0d9872702a8d8/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-miami",
+      "collection": "wallpapers",
+      "title": "Miami",
+      "alt": "Sunset behind the Miami skyline",
+      "caption": "Miami",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-miami/5cf431a877df6790/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-miami/9036ec78f5e86c86/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-miami/c08fae9142b212c2/2400.webp",
+          "width": 2400
+        }
+      ]
+    },
+    {
+      "id": "wp-canopy",
+      "collection": "wallpapers",
+      "title": "Stained Glass",
+      "alt": "A stained glass canopy",
+      "caption": "Stained Glass",
+      "placeholder": false,
+      "kind": "image",
+      "width": 2400,
+      "height": 1600,
+      "sources": [
+        {
+          "src": "v1/wp-canopy/3f00abe8d0e36e15/800.webp",
+          "width": 800
+        },
+        {
+          "src": "v1/wp-canopy/1804b275c85477a2/1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "v1/wp-canopy/5a89e9012863f46f/2400.webp",
+          "width": 2400
+        }
+      ]
+    }
+  ]
+}

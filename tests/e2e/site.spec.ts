@@ -1,59 +1,405 @@
-import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
 
-const origin = 'https://moeezsohail.com';
-
-async function expectEveryProjectVisible(page: Page) {
-  const cards = page.locator('#projects ul.mt-8 > li');
-  await expect(cards).not.toHaveCount(0);
-  for (const card of await cards.all()) {
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toHaveCSS('opacity', '1');
-  }
+const dock = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Applications' }).getByRole('link', {
+    name
+  });
+/** Loads a page and waits until its handlers are attached. */
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('html[data-ready]')).toBeAttached();
 }
+const win = (page: Page, name: string) =>
+  page.getByRole('region', { name, exact: true });
 
-test('project cards stay visible after filtering and resetting', async ({
+test('the desktop starts with no windows and five dock apps', async ({
   page
 }) => {
-  await page.goto('/');
-  await expectEveryProjectVisible(page);
-  const total = await page.locator('#projects ul.mt-8 > li').count();
+  await open(page, '/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Moeez Sohail'
+  );
+  await expect(page.locator('.window')).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Applications' }).getByRole('link')
+  ).toHaveText(['Photos', 'Films', 'Projects', 'About', 'Résumé']);
+});
 
-  for (const filter of ['Commerce', 'Collaboration']) {
-    await page.getByRole('button', { name: filter, exact: true }).click();
-    await expectEveryProjectVisible(page);
-    await page.getByRole('button', { name: 'All', exact: true }).click();
-    await expect(page.locator('#projects ul.mt-8 > li')).toHaveCount(total);
-    await expectEveryProjectVisible(page);
-  }
+test('dock navigation changes the URL and history works', async ({ page }) => {
+  await open(page, '/');
+  await dock(page, 'Projects').click();
+  await expect(page).toHaveURL('/projects/');
+  await expect(win(page, 'Projects')).toBeVisible();
+  await dock(page, 'About').click();
+  await expect(page).toHaveURL('/about/');
+  await expect(win(page, 'About')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/projects/');
+  await expect(win(page, 'Projects')).toHaveAttribute('data-focused', 'true');
+});
+
+test('photo lightbox steps with the keyboard and closes', async ({ page }) => {
+  await open(page, '/photos/');
+  await page.getByRole('link', { name: /Blue-hour ridge/ }).click();
+  const viewer = page.getByRole('dialog', { name: 'Photograph viewer' });
+  await expect(viewer).toBeVisible();
+  await expect(page).toHaveURL('/photos/blue-hour-ridge/');
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL('/photos/first-light/');
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(page).toHaveURL('/photos/');
+});
+
+test('deep links open the right content', async ({ page }) => {
+  await open(page, '/photos/long-shadows/');
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'Long shadows' })
+  ).toBeVisible();
+  await open(page, '/films/film-evening-light/');
+  await expect(
+    win(page, 'Films').getByRole('heading', { name: 'Evening light' })
+  ).toBeVisible();
+});
+
+test('unknown addresses show the not-found page', async ({ page }) => {
+  const response = await page.goto('/photos/nope/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Page not found'
+  );
+});
+
+test('films play, seek and stop when their window goes away', async ({
+  page
+}) => {
+  await open(page, '/films/');
+  const video = page.locator('video');
+  const paused = () => video.evaluate((v: HTMLVideoElement) => v.paused);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(paused).toBe(false);
+  await page.getByRole('button', { name: 'Ending' }).click();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(7.9);
+  await dock(page, 'About').click();
+  await expect(page).toHaveURL('/about/');
+  await page.evaluate(() => history.pushState(null, '', '/'));
+  await expect.poll(paused).toBe(true);
+});
+
+test('a phone pauses the film when another app covers it', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'desktop windows stay visible behind others');
+  await open(page, '/films/');
+  const video = page.locator('video');
+  const paused = () => video.evaluate((v: HTMLVideoElement) => v.paused);
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(paused).toBe(false);
+  await dock(page, 'About').click();
+  await expect(page).toHaveURL('/about/');
+  await expect.poll(paused).toBe(true);
+});
+
+test('film controls stay usable in fullscreen', async ({ page }) => {
+  await open(page, '/films/film-ridge-pass/');
+  const toggle = page.getByRole('button', { name: 'Fullscreen' });
+  const inside = () =>
+    page.evaluate(() => {
+      const full = document.fullscreenElement;
+      return ['.player-bar', '.player-chapters', 'video'].every((part) =>
+        full?.querySelector(part)
+      );
+    });
+  await toggle.click();
+  await expect.poll(inside).toBe(true);
+  await expect(page.getByRole('button', { name: 'Captions' })).toBeInViewport();
+  await toggle.click();
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement === null))
+    .toBe(true);
+});
+
+test.describe('window controls', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'desktop only');
+
+  test('opening an app brings it above a maximized window', async ({
+    page
+  }) => {
+    await open(page, '/about/');
+    await page.getByRole('button', { name: 'Maximize About' }).click();
+    await dock(page, 'Projects').click();
+    await expect(page).toHaveURL('/projects/');
+    // Clickable only if nothing covers it.
+    await page.getByRole('button', { name: 'Close Projects' }).click({
+      timeout: 2000
+    });
+    await expect(win(page, 'About')).toBeVisible();
+  });
+
+  test('windows stack, drag, maximize, minimize and close', async ({
+    page
+  }) => {
+    await open(page, '/about/');
+    const about = win(page, 'About');
+    const before = (await about.boundingBox())!;
+    await page.mouse.move(before.x + 80, before.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(before.x + 180, before.y + 60, { steps: 4 });
+    await page.mouse.up();
+    expect((await about.boundingBox())!.x).toBeCloseTo(before.x + 100, 0);
+
+    await page.getByRole('button', { name: 'Maximize About' }).click();
+    expect((await about.boundingBox())!.width).toBeGreaterThan(1200);
+    await expect(
+      page.getByRole('button', { name: 'Restore About' })
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    expect((await about.boundingBox())!.width).toBeLessThan(800);
+    await expect(
+      page.getByRole('button', { name: 'Maximize About' })
+    ).toBeVisible();
+
+    await dock(page, 'Projects').click();
+    await expect(win(page, 'Projects')).toHaveAttribute('data-focused', 'true');
+    await page.getByRole('button', { name: 'Minimize Projects' }).click();
+    await expect(win(page, 'Projects')).toBeHidden();
+    await expect(page).toHaveURL('/about/');
+    await page.getByRole('button', { name: 'Close About' }).click();
+    await expect(about).toHaveCount(0);
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('.window:visible')).toHaveCount(0);
+  });
+
+  test('keyboard shortcuts and the command palette open apps', async ({
+    page
+  }) => {
+    await open(page, '/');
+    await page.keyboard.press('Alt+Digit3');
+    await expect(page).toHaveURL('/projects/');
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.getByRole('textbox', { name: 'Search commands' }).fill('résu');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/resume/');
+    await expect(win(page, 'Résumé')).toBeFocused();
+  });
+
+  test('printing shows only the résumé', async ({ page }) => {
+    await open(page, '/resume/');
+    await page.emulateMedia({ media: 'print' });
+    await expect(win(page, 'Résumé')).toBeVisible();
+    await expect(page.getByRole('navigation')).toBeHidden();
+  });
+});
+
+test('mobile shows one full page and a bottom bar', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'mobile only');
+  await open(page, '/about/');
+  await dock(page, 'Projects').click();
+  await expect(win(page, 'Projects')).toBeVisible();
+  await expect(win(page, 'About')).toBeHidden();
+  const nav = (await page.getByRole('navigation').boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(nav.width).toBe(view.width);
+  expect(nav.y + nav.height).toBeCloseTo(view.height, 0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(view.width);
+});
+
+test.describe('CQO 004 regressions', () => {
+  test('films fit their window without scrolling or pillarboxes', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1280, height: 800 }
+    ]) {
+      await page.setViewportSize(size);
+      await open(page, '/films/');
+      const films = win(page, 'Films');
+      const video = (await films.locator('video').boundingBox())!;
+      const stage = (await films.locator('.player-stage').boundingBox())!;
+      expect(video.width).toBeCloseTo(stage.width, 0);
+      expect(video.width / video.height).toBeCloseTo(16 / 9, 1);
+      const overflow = await films
+        .locator('.window-body')
+        .evaluate((body) => body.scrollHeight - body.clientHeight);
+      expect(overflow).toBeLessThanOrEqual(1);
+      await expect(
+        films.getByRole('button', { name: 'Play', exact: true })
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        films.getByRole('link', { name: 'Evening light' })
+      ).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test('the mobile header hides content scrolled beneath it', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!isMobile, 'mobile only');
+    const header = page.locator('.topbar');
+    const solid = async () => {
+      await expect(header).toHaveCSS('background-color', 'rgb(17, 18, 20)');
+      await expect(header).toHaveCSS('background-image', 'none');
+    };
+    await open(page, '/');
+    await expect(page.locator('.backdrop-button')).toBeHidden();
+    await expect(header).toHaveCSS('background-image', /gradient/);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await solid();
+    await open(page, '/resume/');
+    await solid();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await dock(page, 'Projects').click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await solid();
+  });
+
+  test('project cards are concise showcases', async ({ page, isMobile }) => {
+    await open(page, '/projects/');
+    const projects = win(page, 'Projects');
+    await expect(projects.locator('.bullets')).toHaveCount(0);
+    await expect(projects).not.toContainText('Tripsova');
+    for (const card of await projects.getByRole('article').all()) {
+      expect((await card.innerText()).length).toBeLessThan(350);
+      const box = (await card.boundingBox())!;
+      const image = (await card.locator('img').boundingBox())!;
+      expect(image.width / box.width).toBeGreaterThan(isMobile ? 0.95 : 0.5);
+      await expect(card.getByRole('link')).toHaveCount(1);
+    }
+  });
+
+  test('the palette returns focus to Search and keeps its ring', async ({
+    page
+  }) => {
+    await open(page, '/');
+    const search = page.getByRole('button', { name: 'Search' });
+    const input = page.getByRole('textbox', { name: 'Search commands' });
+    await search.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-offset', '-2px');
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+    await search.blur();
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+  });
+
+  test('controls in a background window keep the URL in step', async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!!isMobile, 'desktop only');
+    await open(page, '/photos/');
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    const photos = win(page, 'Photos');
+    // A button: the window comes forward and the click still lands.
+    await photos.getByRole('button', { name: 'Travel' }).click();
+    await expect(page).toHaveURL('/photos/');
+    await expect(photos).toHaveAttribute('data-focused', 'true');
+    await expect(
+      photos.getByRole('button', { name: 'Travel' })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // A link: its own destination wins.
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    await photos
+      .getByRole('link', { name: /Blue-hour ridge/ })
+      .click({ position: { x: 20, y: 20 } });
+    await expect(page).toHaveURL('/photos/blue-hour-ridge/');
+    await page.keyboard.press('Escape');
+
+    // Closing a background window leaves the front one alone.
+    await dock(page, 'About').click();
+    await expect(page).toHaveURL('/about/');
+    await page.getByRole('button', { name: 'Close Photos' }).click();
+    await expect(photos).toHaveCount(0);
+    await expect(win(page, 'About')).toHaveAttribute('data-focused', 'true');
+    await expect(page).toHaveURL('/about/');
+  });
+
+  test('mobile controls are at least 44px tall', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile only');
+    for (const path of [
+      '/',
+      '/photos/',
+      '/films/',
+      '/about/',
+      '/photos/first-light/'
+    ]) {
+      await open(page, path);
+      const short = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            'button, input, .button, .intro-link, .player-button'
+          )
+        ]
+          .filter((el) => el.checkVisibility())
+          .filter((el) => el.getBoundingClientRect().height < 43.5)
+          .map((el) => el.outerHTML.slice(0, 80))
+      );
+      expect(short, path).toEqual([]);
+    }
+  });
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('page content is visible', async ({ page }) => {
-    await page.goto('/');
-    for (const id of ['about', 'projects', 'experience', 'education']) {
-      await expect(page.locator(`#${id}`)).toHaveCSS('opacity', '1');
-    }
+  test('routes are prerendered and navigable', async ({ page }) => {
+    await page.goto('/projects/');
+    await expect(win(page, 'Projects')).toContainText('Humza Prints');
+    await dock(page, 'About').click();
+    await expect(win(page, 'About')).toContainText('Cvent');
   });
 });
 
-test('metadata points at the custom domain', async ({ page, request }) => {
-  await page.goto('/');
-  const canonical = page.locator('link[rel="canonical"]');
-  await expect(canonical).toHaveAttribute('href', origin);
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
-    'content',
-    origin
-  );
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-    'content',
-    `${origin}/profile_pic.jpeg`
-  );
-  expect(await page.content()).not.toContain('moeezsohail.github.io');
+for (const path of [
+  '/',
+  '/photos/',
+  '/photos/first-light/',
+  '/films/',
+  '/projects/',
+  '/about/',
+  '/resume/'
+]) {
+  test(`no accessibility violations on ${path}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(
+      violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target)}`)
+    ).toEqual([]);
+  });
+}
 
-  const robots = await request.get('/robots.txt');
-  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
-  const sitemap = await request.get('/sitemap.xml');
-  expect(await sitemap.text()).toContain(`<loc>${origin}</loc>`);
+test('metadata uses the custom domain on every route', async ({
+  page,
+  request
+}) => {
+  for (const path of ['/', '/projects/', '/photos/first-light/']) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`^https://moeezsohail\\.com${path.replace(/\/$/, '/?')}$`)
+    );
+  }
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('https://moeezsohail.com/films/film-ridge-pass/');
+  expect(sitemap).not.toContain('github.io');
 });
