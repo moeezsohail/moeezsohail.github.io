@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -448,4 +449,34 @@ test('two uploads at once cannot exceed the budget together', async () => {
   };
   await assert.rejects(upload(contended, one('second'), { budget }), /budget/);
   assert.equal(await bucket.head(one('second').files[0].key), null);
+});
+
+test('replacing a placeholder removes the files nothing lists any more', () => {
+  const site = mkdtempSync(join(root, 'site-'));
+  const manifest = join(site, 'content/media/manifest.json');
+  const media = join(site, 'public/media');
+  mkdirSync(media, { recursive: true });
+  const item = (src) => ({
+    id: 'project-x',
+    kind: 'image',
+    collection: 'projects',
+    title: 'X',
+    alt: 'X',
+    caption: 'X',
+    placeholder: src.startsWith('/'),
+    width: 800,
+    height: 500,
+    sources: [{ src, width: 800 }]
+  });
+  writeFileSync(join(media, 'old.webp'), 'old');
+  writeManifest(manifest, [item('/media/old.webp')]);
+  const real = item(`v1/project-x/${'a'.repeat(16)}/800.webp`);
+
+  assert.deepEqual(writeManifest(manifest, [real]), []);
+  writeManifest(manifest, [item('/media/old.webp')]);
+  assert.deepEqual(readdirSync(media), ['old.webp']);
+  assert.deepEqual(writeManifest(manifest, [real], [], true), [
+    '/media/old.webp'
+  ]);
+  assert.deepEqual(readdirSync(media), []);
 });

@@ -152,6 +152,10 @@ Set the GitHub Actions variable `MEDIA_BASE_URL` to
 open a pull request. CI fails if the site refers to a file that is not being
 served.
 
+**Before the first real release:** several browser tests open placeholder items
+by id (for example `first-light` and `film-ridge-pass`). Removing or replacing
+those items means updating the tests in the same pull request.
+
 ## Rollback
 
 | Id  | Problem                  | Action                                                                                                                                                                  |

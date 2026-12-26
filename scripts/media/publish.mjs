@@ -305,8 +305,21 @@ export async function derive({ items, describe }, emit) {
   }
 }
 
-/** Replaces or adds assets by id, validating before an atomic write. */
-export function writeManifest(manifestPath, built, removed = []) {
+const localFiles = (assets) =>
+  assets
+    .flatMap((asset) => [
+      asset.poster,
+      asset.captions?.src,
+      ...(asset.sources ?? []).map((source) => source.src)
+    ])
+    .filter((path) => path?.startsWith('/media/'));
+
+/**
+ * Replaces or adds assets by id, validating before an atomic write. With
+ * `prune`, placeholder files the site no longer lists are deleted, because the
+ * repository check rejects unlisted media.
+ */
+export function writeManifest(manifestPath, built, removed = [], prune) {
   const previous = existsSync(manifestPath)
     ? JSON.parse(readFileSync(manifestPath, 'utf8')).assets
     : [];
@@ -319,6 +332,14 @@ export function writeManifest(manifestPath, built, removed = []) {
   const temporary = `${manifestPath}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(manifest, null, 2)}\n`);
   renameSync(temporary, manifestPath);
+  if (!prune) return [];
+
+  const kept = new Set(localFiles(manifest.assets));
+  const obsolete = localFiles(previous).filter((path) => !kept.has(path));
+  for (const path of obsolete) {
+    rmSync(join(dirname(manifestPath), '../../public', path), { force: true });
+  }
+  return obsolete;
 }
 
 export const defaultManifest = join(repo, 'content/media/manifest.json');

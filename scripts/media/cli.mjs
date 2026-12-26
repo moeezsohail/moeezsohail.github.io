@@ -73,6 +73,16 @@ export async function main(argv) {
     if (!value) throw new Error(`${name} is required\n${USAGE}`);
     return value;
   };
+  // Only a production change alters what the repository should contain.
+  const record = (built, removed) => {
+    const prune = values.env === 'production';
+    const gone = writeManifest(manifestPath, built, removed, prune);
+    if (gone.length) {
+      console.log(
+        `Removed ${gone.length} replaced placeholder files; commit that too.`
+      );
+    }
+  };
   const withStore = async (work) => {
     const store = await openStore(needs(values.env, '--env'));
     try {
@@ -106,7 +116,7 @@ export async function main(argv) {
       }
     }
     const done = await withStore((store) => upload(store, result));
-    writeManifest(manifestPath, result.assets);
+    record(result.assets);
     console.log(
       `Uploaded ${done.uploaded}, already stored ${done.skipped}. Manifest updated.`
     );
@@ -121,7 +131,7 @@ export async function main(argv) {
     const done = await withStore((store) =>
       unpublish(store, id, { remove: values.delete })
     );
-    writeManifest(manifestPath, [], [id]);
+    record([], [id]);
     if (done.unfinished) {
       console.log(
         `${done.unfinished} files came from an upload that never finished and stay tracked. When no upload is running, run this command again.`

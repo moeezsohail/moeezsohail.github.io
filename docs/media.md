@@ -77,7 +77,9 @@ or its details voids the approval. Then publishes and updates
 `content/media/manifest.json`. Existing keys are never overwritten, and new
 files are not served until all of them have arrived. Commit the manifest and
 merge it to put the media on the site. Staging uploads write
-`.media-staging.json` instead and leave the site's manifest alone.
+`.media-staging.json` instead and leave the site's manifest alone. Replacing or
+unpublishing a placeholder in production also deletes its files from
+`public/media`; commit those deletions with the manifest.
 
 ```bash
 pnpm media unpublish ridge --env production
