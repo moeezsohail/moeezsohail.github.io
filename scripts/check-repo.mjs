@@ -4,7 +4,8 @@ import { readFileSync, statSync } from 'node:fs';
 
 const blockedTypes =
   /\.(pdf|docx?|pages|heic|tiff?|dng|cr[23]|nef|arw|mov|mp4|webm|mts|psd)$/i;
-const textTypes = /\.(c?js|mjs|tsx?|jsx|json|md|html|txt|ya?ml|xml|css|svg)$/i;
+const textTypes =
+  /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;
 const maxBytes = 2 * 1024 * 1024;
 
@@ -21,12 +22,16 @@ const placeholders = new Set(
     .filter((asset) => asset.placeholder === true)
     .flatMap((asset) => [
       asset.poster,
+      asset.captions?.src,
       ...asset.sources.map((source) => source.src)
     ])
     .map((src) => `public${src}`)
 );
 
 const problems = [];
+// Credentials belong in the Keychain or the environment, never in a file.
+const secret =
+  /\b(R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID|CLOUDFLARE_API_TOKEN)\s*[=:]\s*['"]?[A-Za-z0-9_-]{20,}/;
 for (const file of files) {
   const isMedia = file.startsWith('public/media/');
   if (isMedia && !placeholders.has(file)) {
@@ -41,6 +46,9 @@ for (const file of files) {
     phoneNumber.test(readFileSync(file, 'utf8'))
   ) {
     problems.push(`${file}: looks like it contains a phone number`);
+  }
+  if (textTypes.test(file) && secret.test(readFileSync(file, 'utf8'))) {
+    problems.push(`${file}: looks like it contains a credential`);
   }
 }
 

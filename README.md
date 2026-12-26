@@ -14,5 +14,6 @@ Checks: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`,
 `pnpm check:repo`, and `pnpm test:e2e` after a build (set `PW_CHANNEL=chrome`
 to use an installed Chrome).
 
-Media: see [docs/media.md](docs/media.md). All media here is synthetic
-placeholder art.
+Media: [docs/media.md](docs/media.md) covers publishing and local preview,
+[docs/media-deployment.md](docs/media-deployment.md) covers Cloudflare setup,
+costs and approvals. All media here is synthetic placeholder art.

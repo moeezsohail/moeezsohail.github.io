@@ -5,7 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { type AppId, appPath, apps, parseRoute } from '@/lib/apps';
 import { intro, person } from '@/lib/content';
-import { largest, photos, srcSet, wallpapers } from '@/lib/media';
+import {
+  hasPlaceholders,
+  largest,
+  photos,
+  srcSet,
+  wallpapers
+} from '@/lib/media';
 import { AboutApp } from '../apps/about';
 import { FilmsApp } from '../apps/films';
 import { PhotosApp } from '../apps/photos';
@@ -176,7 +182,7 @@ export function Desktop({ children }: { children: React.ReactNode }) {
           {person.name}
         </Link>
         <div className="row">
-          <span className="pill">PLACEHOLDER MEDIA</span>
+          {hasPlaceholders && <span className="pill">PLACEHOLDER MEDIA</span>}
           <button
             id="search-button"
             type="button"

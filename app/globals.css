@@ -536,7 +536,8 @@ button {
   color: #141619;
   font-weight: 600;
 }
-.player-button[aria-current] {
+.player-button[aria-current],
+.player-button[aria-pressed='true'] {
   border-color: var(--inverse);
   background: rgb(255 255 255 / 14%);
 }

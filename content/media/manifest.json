@@ -339,6 +339,7 @@
       "alt": "Placeholder clip: slow zoom over drawn hills titled Ridge pass",
       "caption": "Synthetic placeholder clip, silent.",
       "placeholder": true,
+      "speech": false,
       "kind": "video",
       "chapters": [
         {
@@ -367,7 +368,12 @@
           "src": "/media/film-ridge-pass-ad07660f86.mp4",
           "type": "video/mp4"
         }
-      ]
+      ],
+      "captions": {
+        "src": "/media/film-ridge-pass-captions-14f00fc63e.vtt",
+        "srclang": "en",
+        "label": "English"
+      }
     },
     {
       "id": "film-evening-light",
@@ -376,6 +382,7 @@
       "alt": "Placeholder clip: slow zoom over drawn hills titled Evening light",
       "caption": "Synthetic placeholder clip, silent.",
       "placeholder": true,
+      "speech": false,
       "kind": "video",
       "chapters": [
         {

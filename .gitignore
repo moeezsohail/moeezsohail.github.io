@@ -42,6 +42,11 @@ next-env.d.ts
 
 .cursor
 
+# media publishing
+/.media-out/
+.wrangler/
+.dev.vars*
+
 # playwright
 /test-results/
 /playwright-report/

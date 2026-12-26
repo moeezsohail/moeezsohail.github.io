@@ -27,6 +27,9 @@ export type VideoAsset = Base & {
   poster: string;
   sources: { src: string; type: 'video/webm' | 'video/mp4' }[];
   chapters: { title: string; start: number }[];
+  /** True when the film contains speech, which then requires captions. */
+  speech: boolean;
+  captions?: { src: string; srclang: string; label: string };
 };
 
 export type Asset = ImageAsset | VideoAsset;

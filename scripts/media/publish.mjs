@@ -1,9 +1,6 @@
-// Turns a folder of local exports into web derivatives and a manifest.
-// Nothing is uploaded. Originals are read, never copied.
-//
-//   pnpm media:publish <source-dir> [--dry-run] [--out dir] [--manifest file]
-//
-// <source-dir>/media.json lists every file to publish; see docs/media.md.
+// Turns a folder of local exports into web derivatives. Originals are read,
+// never copied or uploaded. <source-dir>/media.json lists every file; see
+// docs/media.md. Uploading lives in catalog.mjs.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -20,12 +17,15 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { parseManifest } from '../../lib/media/validate.ts';
+import { sanitizeCaptions } from './captions.mjs';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const IMAGE_WIDTHS = [800, 1600, 2400];
+/** Longest edge of any published image: masters never leave the machine. */
+const MAX_EDGE = 2400;
+const MAX_BYTES = { webp: 5e6, mp4: 2e8, webm: 2e8, vtt: 2e5 };
 const IMAGE_TYPES = /\.(jpe?g|png|webp|tiff?)$/i;
 const VIDEO_TYPES = /\.(mp4|mov|webm)$/i;
 const FIELDS = [
@@ -37,11 +37,13 @@ const FIELDS = [
   'caption',
   'placeholder',
   'category',
-  'chapters'
+  'chapters',
+  'speech',
+  'captions',
+  'captionsLanguage'
 ];
 
-const hash = (buffer) =>
-  createHash('sha256').update(buffer).digest('hex').slice(0, 10);
+export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
 /** Resolves a listed file, refusing anything but a plain file in the source. */
 function sourceFile(sourceDir, name) {
@@ -64,24 +66,34 @@ async function imageDerivatives(path, id, emit) {
   const input = await sharp(path)
     .rotate()
     .toBuffer({ resolveWithObject: true });
-  const { width, height } = input.info;
+  const { width } = input.info;
   const widths = [...new Set(IMAGE_WIDTHS.map((w) => Math.min(w, width)))];
   const sources = [];
+  let largest;
   for (const target of widths) {
-    const output = await sharp(input.data)
-      .resize({ width: target })
+    const { data, info } = await sharp(input.data)
+      .resize({
+        width: target,
+        height: MAX_EDGE,
+        fit: 'inside',
+        withoutEnlargement: true
+      })
       .webp({ quality: 80 })
-      .toBuffer();
-    const meta = await sharp(output).metadata();
+      .toBuffer({ resolveWithObject: true });
+    const meta = await sharp(data).metadata();
     if (meta.exif || meta.xmp || meta.iptc) {
       throw new Error(`${id}: metadata survived processing`);
     }
+    // Tall images can reach the edge cap at more than one target width.
+    if (info.width === largest?.width) continue;
+    largest = info;
     sources.push({
-      src: emit(output, `${id}-${target}`, 'webp'),
-      width: target
+      src: emit(data, { id, variant: String(target), ext: 'webp' }),
+      width: info.width
     });
   }
-  return { width, height, sources };
+  // The published size, never the size of the original export.
+  return { width: largest.width, height: largest.height, sources };
 }
 
 const ffmpeg = (args) =>
@@ -101,6 +113,12 @@ const probe = (path) =>
   );
 
 async function videoDerivatives(path, id, emit, work) {
+  const transfer = probe(path).streams.find(
+    (s) => s.codec_type === 'video'
+  )?.color_transfer;
+  if (transfer === 'smpte2084' || transfer === 'arib-std-b67') {
+    throw new Error(`${id}: HDR footage is not supported; export in SDR`);
+  }
   const clean = ['-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1'];
   const common = [
     '-i',
@@ -140,12 +158,17 @@ async function videoDerivatives(path, id, emit, work) {
     const out = join(work, `${id}.${ext}`);
     ffmpeg([...common, ...codec, out]);
     info = probe(out);
-    const tags = Object.keys(info.format.tags ?? {}).join(' ');
-    if (/location|creation_time|make|model/i.test(tags)) {
+    const tags = [info.format, ...info.streams]
+      .flatMap((part) => Object.keys(part.tags ?? {}))
+      .join(' ');
+    if (/location|creation_time|make|model|gps|comment|artist/i.test(tags)) {
       throw new Error(`${id}: metadata survived processing`);
     }
+    if (info.streams.some((s) => !['video', 'audio'].includes(s.codec_type))) {
+      throw new Error(`${id}: unexpected stream in the output`);
+    }
     sources.push({
-      src: emit(readFileSync(out), id, ext),
+      src: emit(readFileSync(out), { id, variant: '720p', ext }),
       type: `video/${ext}`
     });
   }
@@ -157,20 +180,23 @@ async function videoDerivatives(path, id, emit, work) {
     width: video.width,
     height: video.height,
     duration: Math.round(Number(info.format.duration) * 100) / 100,
-    poster: emit(poster, `${id}-poster`, 'webp'),
+    poster: emit(poster, { id, variant: 'poster', ext: 'webp' }),
     sources
   };
 }
 
-export async function publish(sourceDir, options = {}) {
+const captionsEntry = (item, src) => {
+  const srclang = item.captionsLanguage ?? 'en';
+  const label = new Intl.DisplayNames(['en'], { type: 'language' }).of(srclang);
+  return { src, srclang, label };
+};
+
+/** Validates the whole draft; nothing is encoded or written. */
+export function readDraft(sourceDir) {
   const source = realpathSync(sourceDir);
   if (source === repo || source.startsWith(repo + sep)) {
     throw new Error('Keep source media outside the repository');
   }
-  const out = resolve(options.out ?? join(repo, 'public/media'));
-  const manifestPath = resolve(
-    options.manifest ?? join(repo, 'content/media/manifest.json')
-  );
   const draft = JSON.parse(readFileSync(join(source, 'media.json'), 'utf8'));
 
   // Check the whole draft before writing anything.
@@ -184,7 +210,19 @@ export async function publish(sourceDir, options = {}) {
         ? 'video'
         : null;
     if (!kind) throw new Error(`${item.file}: unsupported format`);
-    return { ...item, path, kind };
+    if (kind === 'video' && typeof item.speech !== 'boolean') {
+      throw new Error(`${item.id}: say whether the film has speech`);
+    }
+    if (kind !== 'video' && (item.captions || item.speech !== undefined)) {
+      throw new Error(`${item.id}: captions and speech are for films`);
+    }
+    const track = item.captions
+      ? sanitizeCaptions(
+          readFileSync(sourceFile(source, item.captions), 'utf8'),
+          item.captions
+        )
+      : null;
+    return { ...item, path, kind, track };
   });
   const placeholderAsset = (item) =>
     item.kind === 'image'
@@ -194,80 +232,116 @@ export async function publish(sourceDir, options = {}) {
           height: 1,
           duration: 1e9,
           poster: '/media/x.webp',
-          sources: [{ src: '/media/x.mp4', type: 'video/mp4' }]
+          sources: [{ src: '/media/x.mp4', type: 'video/mp4' }],
+          ...(item.track && { captions: captionsEntry(item, '/media/x.vtt') })
         };
   const describe = ({ chapters, ...item }) => {
     const rest = { ...item };
-    delete rest.file;
-    delete rest.path;
+    for (const key of [
+      'file',
+      'path',
+      'track',
+      'captions',
+      'captionsLanguage'
+    ]) {
+      delete rest[key];
+    }
     return {
       ...rest,
       ...(rest.kind === 'video' ? { chapters: chapters ?? [] } : {})
     };
   };
+  // Stand-in paths let the schema run before anything is encoded.
   parseManifest({
     schemaVersion: 1,
     assets: items.map((item) => ({
       ...describe(item),
+      placeholder: true,
       ...placeholderAsset(item)
     }))
   });
-  if (options.dryRun) return items.map((item) => item.id);
+  for (const item of items) {
+    if (typeof item.placeholder !== 'boolean') {
+      throw new Error(`${item.id}: placeholder is required`);
+    }
+  }
+  return { items, describe };
+}
 
+/**
+ * Encodes every item. `emit(buffer, { id, variant, ext })` stores one file and
+ * returns the path the manifest should use.
+ */
+export async function derive({ items, describe }, emit) {
   const work = mkdtempSync(join(tmpdir(), 'media-'));
+  const checked = (buffer, part) => {
+    if (buffer.length > MAX_BYTES[part.ext]) {
+      throw new Error(`${part.id}: ${part.variant} is too large to publish`);
+    }
+    return emit(buffer, part);
+  };
   try {
-    mkdirSync(out, { recursive: true });
-    const emit = (buffer, name, ext) => {
-      const file = `${name}-${hash(buffer)}.${ext}`;
-      if (!existsSync(join(out, file))) writeFileSync(join(out, file), buffer);
-      return `/media/${file}`;
-    };
     const built = [];
     for (const item of items) {
-      const derive =
+      const encode =
         item.kind === 'image' ? imageDerivatives : videoDerivatives;
-      built.push({
+      const asset = {
         ...describe(item),
-        ...(await derive(item.path, item.id, emit, work))
-      });
+        ...(await encode(item.path, item.id, checked, work))
+      };
+      if (item.track) {
+        const src = checked(Buffer.from(item.track), {
+          id: item.id,
+          variant: 'captions',
+          ext: 'vtt'
+        });
+        asset.captions = captionsEntry(item, src);
+      }
+      built.push(asset);
     }
-
-    const previous = existsSync(manifestPath)
-      ? JSON.parse(readFileSync(manifestPath, 'utf8')).assets
-      : [];
-    const ids = new Set(built.map((asset) => asset.id));
-    const manifest = parseManifest({
-      schemaVersion: 1,
-      assets: [...previous.filter((a) => !ids.has(a.id)), ...built]
-    });
-    mkdirSync(dirname(manifestPath), { recursive: true });
-    const temporary = `${manifestPath}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify(manifest, null, 2)}\n`);
-    renameSync(temporary, manifestPath);
-    return built.map((asset) => asset.id);
+    return built;
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      'dry-run': { type: 'boolean' },
-      out: { type: 'string' },
-      manifest: { type: 'string' }
-    }
+/** Replaces or adds assets by id, validating before an atomic write. */
+export function writeManifest(manifestPath, built, removed = []) {
+  const previous = existsSync(manifestPath)
+    ? JSON.parse(readFileSync(manifestPath, 'utf8')).assets
+    : [];
+  const ids = new Set([...built.map((asset) => asset.id), ...removed]);
+  const manifest = parseManifest({
+    schemaVersion: 1,
+    assets: [...previous.filter((a) => !ids.has(a.id)), ...built]
   });
-  if (positionals.length !== 1) {
-    console.error('Usage: pnpm media:publish <source-dir> [--dry-run]');
-    process.exit(1);
+  mkdirSync(dirname(manifestPath), { recursive: true });
+  const temporary = `${manifestPath}.tmp`;
+  writeFileSync(temporary, `${JSON.stringify(manifest, null, 2)}\n`);
+  renameSync(temporary, manifestPath);
+}
+
+export const defaultManifest = join(repo, 'content/media/manifest.json');
+
+/** Writes files into the site itself: placeholders and local review only. */
+export async function publish(sourceDir, options = {}) {
+  const draft = readDraft(sourceDir);
+  if (options.dryRun) return draft.items.map((item) => item.id);
+  const real = draft.items.find((item) => !item.placeholder);
+  if (real) {
+    throw new Error(
+      `${real.id}: only placeholders may be written into the site; use upload`
+    );
   }
-  const ids = await publish(positionals[0], {
-    ...values,
-    dryRun: values['dry-run']
+  const out = resolve(options.out ?? join(repo, 'public/media'));
+  mkdirSync(out, { recursive: true });
+  const built = await derive(draft, (buffer, { id, variant, ext }) => {
+    const name = variant === '720p' ? id : `${id}-${variant}`;
+    const file = `${name}-${sha256(buffer).slice(0, 10)}.${ext}`;
+    if (!existsSync(join(out, file))) writeFileSync(join(out, file), buffer);
+    return `/media/${file}`;
   });
-  console.log(
-    `${values['dry-run'] ? 'Would publish' : 'Published'}: ${ids.join(', ')}`
-  );
+  // Files inside the site are placeholders by definition of the schema.
+  writeManifest(resolve(options.manifest ?? defaultManifest), built);
+  return built.map((asset) => asset.id);
 }

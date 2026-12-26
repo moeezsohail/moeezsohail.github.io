@@ -1,8 +1,14 @@
 import data from '@/content/media/manifest.json';
+import { resolveAssets } from './resolve';
 import type { ImageAsset, VideoAsset } from './types';
 import { parseManifest } from './validate';
 
-const { assets } = parseManifest(data);
+const assets = resolveAssets(
+  parseManifest(data).assets,
+  process.env.NEXT_PUBLIC_MEDIA_BASE_URL
+);
+
+export const hasPlaceholders = assets.some((asset) => asset.placeholder);
 
 const images = (collection: ImageAsset['collection']) =>
   assets.filter(

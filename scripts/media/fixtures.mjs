@@ -97,6 +97,10 @@ export async function makeFixtures(directory) {
       ...['-frames:v', '288', '-c:v', 'libx264', '-pix_fmt', 'yuv420p'],
       join(directory, `${id}.mp4`)
     ]);
+    writeFileSync(
+      join(directory, `${id}.vtt`),
+      'WEBVTT\n\n00:00.000 --> 00:06.000\n[Placeholder caption] The clip is silent.\n\n00:06.000 --> 00:12.000\n[Placeholder caption] A slow zoom over drawn hills.\n'
+    );
     items.push({
       file: `${id}.mp4`,
       id,
@@ -105,6 +109,8 @@ export async function makeFixtures(directory) {
       alt: `Placeholder clip: slow zoom over drawn hills titled ${title}`,
       caption: 'Synthetic placeholder clip, silent.',
       placeholder: true,
+      speech: false,
+      ...(id === 'film-ridge-pass' ? { captions: `${id}.vtt` } : {}),
       chapters: [
         { title: 'Opening', start: 0 },
         { title: 'Middle', start: 4 },

@@ -120,7 +120,13 @@ const hasFfmpeg = (() => {
 
 test('strips video metadata', { skip: !hasFfmpeg && 'no ffmpeg' }, async () => {
   const dir = await source([
-    { ...item, file: 'clip.mov', id: 'clip', collection: 'films' }
+    {
+      ...item,
+      file: 'clip.mov',
+      id: 'clip',
+      collection: 'films',
+      speech: false
+    }
   ]);
   execFileSync('ffmpeg', [
     ...['-loglevel', 'error', '-f', 'lavfi', '-i', 'color=gray:s=320x240:d=1'],

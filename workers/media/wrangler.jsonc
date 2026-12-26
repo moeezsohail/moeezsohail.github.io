@@ -1,0 +1,65 @@
+{
+  // Applying `--env staging` or `--env production` needs owner approval:
+  // see docs/media-deployment.md. The top level is for local simulation only.
+  "name": "portfolio-media",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "portfolio-media-local" }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://localhost:4317,http://127.0.0.1:4317",
+    "INDEX_TTL": "2"
+  },
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "5000",
+      "simple": { "limit": 1000, "period": 60 }
+    }
+  ],
+  "env": {
+    "staging": {
+      "routes": [
+        { "pattern": "media-staging.moeezsohail.com", "custom_domain": true }
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "portfolio-media-staging" }
+      ],
+      "vars": {
+        "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:4317",
+        "INDEX_TTL": "60"
+      },
+      "ratelimits": [
+        {
+          "name": "RATE_LIMITER",
+          "namespace_id": "5001",
+          "simple": { "limit": 600, "period": 60 }
+        }
+      ],
+      "observability": { "enabled": true, "head_sampling_rate": 1 }
+    },
+    "production": {
+      "routes": [{ "pattern": "media.moeezsohail.com", "custom_domain": true }],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "portfolio-media-prod" }
+      ],
+      // The loopback origin is for this repository's browser tests.
+      "vars": {
+        "ALLOWED_ORIGINS": "https://moeezsohail.com,http://127.0.0.1:4317",
+        "INDEX_TTL": "60"
+      },
+      "ratelimits": [
+        {
+          "name": "RATE_LIMITER",
+          "namespace_id": "5002",
+          "simple": { "limit": 600, "period": 60 }
+        }
+      ],
+      "observability": { "enabled": true, "head_sampling_rate": 0.1 }
+    }
+  }
+}
