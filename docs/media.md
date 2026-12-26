@@ -85,7 +85,8 @@ pnpm media unpublish ridge --env production
 
 Stops serving the asset within about a minute and keeps the files. Add
 `--delete --confirm ridge` to erase them for good. Copies that browsers or
-people already downloaded cannot be recalled.
+people already downloaded cannot be recalled. If an upload of that id never
+finished, the command says to run it again once no upload is running.
 
 Uploading a new version of a published id keeps the old files served, so the
 live site does not break before it is redeployed. **To withdraw an old version**

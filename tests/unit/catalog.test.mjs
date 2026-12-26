@@ -18,6 +18,7 @@ import {
   loadPlan,
   plan,
   readIndex,
+  storedBytes,
   unpublish,
   upload,
   verifyLive
@@ -198,7 +199,10 @@ test('unpublishing hides first and deletes only when asked', async () => {
     (await mf.dispatchFetch(`https://media.moeezsohail.com/${key}`)).status;
   const mine = planned.files.filter((f) => f.id === 'harbour');
 
-  assert.deepEqual(await unpublish(store, 'harbour'), { deleted: 0 });
+  assert.deepEqual(await unpublish(store, 'harbour'), {
+    deleted: 0,
+    unfinished: 0
+  });
   assert.equal(await served(mine[0].key), 404);
   assert.ok(await bucket.head(mine[0].key));
 
@@ -230,7 +234,7 @@ test('a failed upload publishes nothing and stays tracked', async () => {
   const { index } = await readIndex(store);
   assert.equal(index.assets.talk.published, false);
   for (const key of await keys()) {
-    if (key.startsWith('v1/talk/')) assert.ok(key in index.assets.talk.objects);
+    if (key.startsWith('v1/talk/')) assert.ok(key in index.assets.talk.pending);
   }
 });
 
@@ -364,5 +368,54 @@ test('a half-finished update serves only what was already published', async () =
   }
   const { deleted } = await unpublish(store, 'harbour', { remove: true });
   assert.equal(deleted, mine.length + next.length);
+  await unpublish(store, 'harbour', { remove: true });
   await assert.rejects(unpublish(store, 'constructor'), /not found/);
+});
+
+test('the storage budget counts assets that are new', async () => {
+  const file = {
+    key: `v1/brand-new/${'c'.repeat(16)}/800.webp`,
+    id: 'brand-new',
+    body: Buffer.alloc(100),
+    type: 'image/webp'
+  };
+  const budget = storedBytes((await readIndex(store)).index) + 99;
+  await assert.rejects(
+    upload(store, { assets: [{ id: 'brand-new' }], files: [file] }, { budget }),
+    /budget/
+  );
+  assert.equal(await bucket.head(file.key), null);
+});
+
+test('deleting during an upload never leaves an untracked file', async () => {
+  const files = ['d', 'e'].map((n) => ({
+    key: `v1/race/${n.repeat(16)}/800.webp`,
+    id: 'race',
+    body: Buffer.from(n),
+    type: 'image/webp'
+  }));
+  let removed;
+  const racing = {
+    ...store,
+    put: async (key, ...rest) => {
+      // Delete completes just before the second object is written.
+      if (key === files[1].key) {
+        await unpublish(store, 'race');
+        removed = await unpublish(store, 'race', { remove: true });
+      }
+      return store.put(key, ...rest);
+    }
+  };
+  await assert.rejects(
+    upload(racing, { assets: [{ id: 'race' }], files }),
+    /unpublished during/
+  );
+  assert.equal(removed.unfinished, 2);
+  assert.ok(await bucket.head(files[1].key));
+  const { index } = await readIndex(store);
+  assert.ok(files[1].key in index.assets.race.retired);
+
+  await unpublish(store, 'race', { remove: true });
+  assert.equal(await bucket.head(files[1].key), null);
+  assert.ok(!('race' in (await readIndex(store)).index.assets));
 });

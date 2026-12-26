@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { parseManifest } from '../../lib/media/validate.ts';
 import { derive, sha256 } from './publish.mjs';
@@ -126,7 +127,7 @@ export async function upload(store, { assets, files }, options = {}) {
 
   const projected = structuredClone((await readIndex(store)).index);
   for (const asset of assets) {
-    const entry = entryOf(projected, asset.id);
+    const entry = (projected.assets[asset.id] = entryOf(projected, asset.id));
     entry.pending = { ...entry.pending, ...sizes(asset.id) };
   }
   const total = storedBytes(projected);
@@ -135,6 +136,9 @@ export async function upload(store, { assets, files }, options = {}) {
       `Storage would reach ${(total / 1e9).toFixed(2)} GB, over the budget`
     );
   }
+
+  // Marks this run; unpublishing clears it, which cancels the publication.
+  const run = randomUUID();
 
   // 1. Record every key first, so a failed run leaves nothing untracked. New
   // keys wait in `pending`, which is never served.
@@ -146,6 +150,7 @@ export async function upload(store, { assets, files }, options = {}) {
         entry.retired = { ...entry.retired, ...entry.objects };
         entry.objects = {};
       }
+      entry.upload = run;
       for (const [key, size] of Object.entries(sizes(asset.id))) {
         delete entry.retired?.[key];
         if (!(key in entry.objects)) (entry.pending ??= {})[key] = size;
@@ -171,23 +176,18 @@ export async function upload(store, { assets, files }, options = {}) {
   await updateIndex(store, (index) => {
     for (const asset of assets) {
       const entry = entryOf(index, asset.id);
-      const keys = Object.entries(sizes(asset.id));
-      const intact = keys.every(
-        ([key]) =>
-          key in (entry.pending ?? {}) ||
-          (entry.published && key in entry.objects)
-      );
-      if (!intact) {
+      if (entry.upload !== run) {
         throw new Error(
           `${asset.id}: unpublished during the upload; nothing was published`
         );
       }
+      const keys = Object.entries(sizes(asset.id));
       for (const [key, size] of keys) {
         entry.objects[key] = size;
         delete entry.pending?.[key];
       }
+      delete entry.upload;
       entry.published = true;
-      index.assets[asset.id] = entry;
     }
   });
   return { uploaded, skipped: files.length - uploaded };
@@ -196,27 +196,36 @@ export async function upload(store, { assets, files }, options = {}) {
 /**
  * Hides an asset. With `remove`, also deletes its objects for good. Hiding
  * comes first either way, so a failed delete leaves nothing being served.
+ *
+ * Keys of an upload that never finished may still be written by it, so they
+ * stay recorded after deletion until the delete is run again.
  */
 export async function unpublish(store, id, { remove = false } = {}) {
   if (!Object.hasOwn((await readIndex(store)).index.assets, id)) {
     throw new Error(`${id}: not found in this environment`);
   }
   const index = await updateIndex(store, (current) => {
-    const entry = current.assets[id];
-    entry.published = false;
-    // Cancels an upload that is still running.
-    entry.retired = { ...entry.retired, ...entry.pending };
-    delete entry.pending;
+    current.assets[id].published = false;
+    delete current.assets[id].upload;
   });
-  if (!remove) return { deleted: 0 };
+  if (!remove) return { deleted: 0, unfinished: 0 };
 
-  const { objects, retired } = index.assets[id];
-  const keys = Object.keys({ ...objects, ...retired });
+  const { objects, retired, pending = {} } = index.assets[id];
+  const keys = Object.keys({ ...objects, ...retired, ...pending });
   for (const key of keys) await store.delete(key);
   await updateIndex(store, (current) => {
-    delete current.assets[id];
+    const entry = current.assets[id];
+    if (!entry) return;
+    for (const key of keys) {
+      delete entry.objects[key];
+      delete entry.retired?.[key];
+      delete entry.pending?.[key];
+    }
+    entry.retired = { ...entry.retired, ...pending };
+    const left = { ...entry.objects, ...entry.retired, ...entry.pending };
+    if (!Object.keys(left).length) delete current.assets[id];
   });
-  return { deleted: keys.length };
+  return { deleted: keys.length, unfinished: Object.keys(pending).length };
 }
 
 /** Checks that the public host serves every bucket key the site refers to. */

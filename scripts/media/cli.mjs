@@ -122,6 +122,11 @@ export async function main(argv) {
       unpublish(store, id, { remove: values.delete })
     );
     writeManifest(manifestPath, [], [id]);
+    if (done.unfinished) {
+      console.log(
+        `${done.unfinished} files came from an upload that never finished and stay tracked. When no upload is running, run this command again.`
+      );
+    }
     console.log(
       `${id} is no longer served${values.delete ? `; ${done.deleted} objects deleted` : ' (objects kept)'}. Commit the manifest and redeploy.`
     );
