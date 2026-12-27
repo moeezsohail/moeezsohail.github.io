@@ -2,6 +2,8 @@
 // because not every sharing service reads the site's WebP derivatives, and
 // published under the site's own domain by app/social/[...path]/route.ts.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { films, largest, photos } from '@/lib/media';
 import { projects } from '@/lib/projects';
 
@@ -18,6 +20,15 @@ export type SocialArt = {
   alt: string;
 };
 
+// Media URLs already name their contents. A file in public/ keeps its name when
+// it is replaced, so its bytes are what identify it.
+const fingerprint = (source: string) =>
+  source.startsWith('/')
+    ? createHash('sha256')
+        .update(readFileSync(join(process.cwd(), 'public', source)))
+        .digest('hex')
+    : source;
+
 // Sharing services cache by address, so it changes whenever the artwork does.
 const art = (
   collection: string,
@@ -26,7 +37,7 @@ const art = (
   alt: string
 ): [string, SocialArt] => {
   const version = createHash('sha256')
-    .update(JSON.stringify([RENDER_VERSION, sources]))
+    .update(JSON.stringify([RENDER_VERSION, sources.map(fingerprint)]))
     .digest('hex')
     .slice(0, 10);
   const path = [collection, `${id}-${version}.jpg`];
