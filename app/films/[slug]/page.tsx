@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { itemParams, films } from '@/lib/media';
 import { pageMetadata } from '@/lib/metadata';
+import { socialArt } from '@/lib/social';
 
 export const dynamicParams = false;
 
@@ -14,7 +15,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const item = films.find(({ id }) => id === slug);
   if (!item) notFound();
-  return pageMetadata(`/films/${slug}/`, item.title, item.caption);
+  return pageMetadata(
+    `/films/${slug}/`,
+    item.title,
+    item.caption,
+    socialArt('films', item.id)
+  );
 }
 
 export default function Page() {

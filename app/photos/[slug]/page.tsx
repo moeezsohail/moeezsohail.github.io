@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { itemParams, photos } from '@/lib/media';
 import { pageMetadata } from '@/lib/metadata';
+import { socialArt } from '@/lib/social';
 
 export const dynamicParams = false;
 
@@ -14,7 +15,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const item = photos.find(({ id }) => id === slug);
   if (!item) notFound();
-  return pageMetadata(`/photos/${slug}/`, item.title, item.caption);
+  return pageMetadata(
+    `/photos/${slug}/`,
+    item.title,
+    `${item.caption} — ${item.alt.replace(/\.$/, '')}.`,
+    socialArt('photos', item.id)
+  );
 }
 
 export default function Page() {

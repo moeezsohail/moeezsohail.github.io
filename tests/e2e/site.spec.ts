@@ -446,6 +446,32 @@ test('metadata uses the custom domain on every route', async ({
   expect(sitemap).not.toContain('github.io');
 });
 
+test('shared links preview the page’s own artwork', async ({ request }) => {
+  const preview = async (path: string) => {
+    const html = await (await request.get(path)).text();
+    const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain(`name="twitter:image" content="${image}"`);
+    const url = new URL(image!);
+    expect(url.origin).toBe('https://moeezsohail.com');
+    return url.pathname;
+  };
+
+  for (const [path, image] of [
+    ['/photos/first-light/', /^\/social\/photos\/first-light-\w+\.jpg$/],
+    ['/films/film-ridge-pass/', /^\/social\/films\/film-ridge-pass-\w+\.jpg$/],
+    ['/projects/tripsova/', /^\/social\/projects\/tripsova-\w+\.jpg$/]
+  ] as const) {
+    const found = await preview(path);
+    expect(found).toMatch(image);
+    const response = await request.get(found);
+    expect(response.headers()['content-type']).toBe('image/jpeg');
+  }
+  // The homepage, and pages without artwork, keep the branded card.
+  for (const path of ['/', '/photos/', '/projects/homelab/']) {
+    expect(await preview(path)).toBe('/og.png');
+  }
+});
+
 test.describe('film showcase', () => {
   test('no video is fetched until the viewer presses play', async ({
     page

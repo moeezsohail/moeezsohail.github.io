@@ -108,6 +108,14 @@ upload the fixed one.
 `pnpm media status --env <env>` lists what is stored and published.
 `pnpm media verify` checks that every file the manifest needs is being served.
 
+## Social previews
+
+The build makes a 1200×630 JPEG for each photo, film and project with artwork
+(`app/social/[...path]/route.ts`), so it reads those files from the media host.
+Each is served from the site itself, not the media host: after unpublishing, its
+preview stays up until the site is redeployed. Sharing services also keep their
+own copies.
+
 ## Local preview, no Cloudflare account
 
 ```bash

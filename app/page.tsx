@@ -3,7 +3,12 @@ import { socialImage } from '@/lib/metadata';
 
 export const metadata = {
   alternates: { canonical: '/' },
-  openGraph: { url: '/', type: 'website', images: [socialImage] },
+  openGraph: {
+    url: '/',
+    type: 'website',
+    siteName: person.name,
+    images: [socialImage]
+  },
   twitter: { card: 'summary_large_image' }
 };
 

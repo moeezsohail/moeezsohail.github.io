@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { person } from '@/lib/content';
 
 export const socialImage = {
   url: '/og.png',
@@ -7,10 +8,14 @@ export const socialImage = {
   alt: 'Moeez Sohail — Software Engineer and Product Builder'
 };
 
+type SocialImage = typeof socialImage & { type?: string };
+
 export function pageMetadata(
   path: string,
   title: string,
-  description: string
+  description: string,
+  // Pages without artwork of their own share the branded card.
+  image: SocialImage = socialImage
 ): Metadata {
   return {
     title,
@@ -21,7 +26,8 @@ export function pageMetadata(
       description,
       url: path,
       type: 'website',
-      images: [socialImage]
+      siteName: person.name,
+      images: [image]
     },
     twitter: { card: 'summary_large_image' }
   };
