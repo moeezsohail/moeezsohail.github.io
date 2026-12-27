@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { pageMetadata } from '@/lib/metadata';
 import { findProject, projects } from '@/lib/projects';
+import { socialArt } from '@/lib/social';
 
 export const dynamicParams = false;
 
@@ -23,7 +24,8 @@ export async function generateMetadata({
     project.positioning
       ? `${project.name} — ${project.positioning.replace(/\.$/, '')}`
       : project.name,
-    project.tagline
+    project.tagline,
+    socialArt('projects', project.slug)
   );
 }
 
