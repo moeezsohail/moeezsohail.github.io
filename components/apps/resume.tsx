@@ -66,7 +66,10 @@ export function ResumeApp() {
         {resumeProjects.map((project) => (
           <article className="job" key={project.name}>
             <h3>
-              {project.name} <span className="muted">{project.stack}</span>
+              {project.name}{' '}
+              <span className="muted resume-stack">
+                {project.stack.replaceAll(', ', ' · ')}
+              </span>
             </h3>
             <ul className="bullets">
               {project.highlights.map((line) => (
