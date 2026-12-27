@@ -1160,6 +1160,12 @@ button {
   margin-bottom: 4px;
   padding-top: 8px;
 }
+.resume-stack {
+  margin-left: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1;
+}
 .job + .job {
   margin-top: 8px;
 }
@@ -1616,6 +1622,9 @@ button {
   .resume-contact,
   .resume .section-title {
     font-size: 9.6pt;
+  }
+  .resume .resume-stack {
+    font-size: 8.8pt;
   }
   .resume .section-title {
     margin-bottom: 2px;
