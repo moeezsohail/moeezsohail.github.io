@@ -19,7 +19,7 @@ import {
   readDraft,
   writeManifest
 } from './publish.mjs';
-import { privateCommand, refuseRestricted } from './private-cli.mjs';
+import { refuseRestricted } from './restricted.mjs';
 import { openStore } from './store.mjs';
 
 const USAGE = `Usage:
@@ -33,15 +33,7 @@ const USAGE = `Usage:
   pnpm media local <folder>                    write into public/media (placeholders)
 <env> is local, staging or production.
 
-Private sharing (--env production unless --env local; see docs/private-sharing.md):
-  pnpm media private plan <spec.json>          encode for review, no network
-  pnpm media private upload <spec.json> --approve <digest>
-  pnpm media private visibility <film/edition> unlisted|private
-  pnpm media private delete <film/edition> --confirm <film/edition>
-  pnpm media private status
-  pnpm media share create <film/edition> [--label <name>] [--expires 30d]
-  pnpm media share list
-  pnpm media share revoke <link-id>`;
+Private sharing moved to the media-studio repository.`;
 
 const fromRoot = (path) =>
   fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -73,8 +65,6 @@ export async function main(argv) {
       confirm: { type: 'string' },
       base: { type: 'string' },
       manifest: { type: 'string' },
-      label: { type: 'string' },
-      expires: { type: 'string' },
       out: { type: 'string' },
       delete: { type: 'boolean' }
     }
@@ -106,7 +96,9 @@ export async function main(argv) {
   };
 
   if (command === 'private' || command === 'share') {
-    await privateCommand(positionals, values, USAGE);
+    throw new Error(
+      'Private sharing moved: run this in the media-studio repository.'
+    );
   } else if (command === 'local') {
     console.log((await publish(needs(target, 'folder'))).join('\n'));
   } else if (command === 'plan') {

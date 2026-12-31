@@ -12,8 +12,6 @@ const published =
 // card and published résumé.
 const siteAssets =
   /^public\/(projects\/[a-z0-9-]+\.webp|og\.png|Moeez-Sohail-Resume\.pdf)$/;
-// The private viewing page's generic link preview: it shows no film.
-const watchCard = 'workers/watch/public/assets/og.png';
 const textTypes =
   /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;
@@ -39,6 +37,8 @@ const placeholders = new Set(
 );
 
 const problems = [];
+// A private sharing link lets anyone who has it watch.
+const sharingLink = /watch\.moeezsohail\.com\/(m\/)?[A-Za-z0-9_-]{43}/;
 // Credentials belong in the Keychain or the environment, never in a file.
 const secret =
   /\b(R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID|CLOUDFLARE_API_TOKEN)\s*[=:]\s*['"]?[A-Za-z0-9_-]{20,}/;
@@ -57,8 +57,7 @@ for (const file of files) {
     imageTypes.test(file) &&
     !placeholders.has(file) &&
     !published.test(file) &&
-    !siteAssets.test(file) &&
-    file !== watchCard
+    !siteAssets.test(file)
   )
     problems.push(`${file}: image that is not a listed placeholder`);
   if (statSync(file).size > maxBytes) problems.push(`${file}: over 2 MB`);
@@ -68,6 +67,9 @@ for (const file of files) {
     phoneNumber.test(readFileSync(file, 'utf8'))
   ) {
     problems.push(`${file}: looks like it contains a phone number`);
+  }
+  if (textTypes.test(file) && sharingLink.test(readFileSync(file, 'utf8'))) {
+    problems.push(`${file}: looks like it contains a private sharing link`);
   }
   if (textTypes.test(file) && secret.test(readFileSync(file, 'utf8'))) {
     problems.push(`${file}: looks like it contains a credential`);
