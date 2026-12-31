@@ -151,7 +151,7 @@ const SHOWCASE = [
  * H.264 only, for films where picture and sound quality matter. Frame rate is
  * left alone, and AAC audio is copied rather than encoded a second time.
  */
-async function showcaseDerivatives(path, id, emit, work, { posterAt }) {
+export async function showcaseDerivatives(path, id, emit, work, { posterAt }) {
   const audio = probe(path).streams.find((s) => s.codec_type === 'audio');
   const sources = [];
   let info;
