@@ -19,6 +19,7 @@ import {
   readDraft,
   writeManifest
 } from './publish.mjs';
+import { privateCommand, refuseRestricted } from './private-cli.mjs';
 import { openStore } from './store.mjs';
 
 const USAGE = `Usage:
@@ -30,7 +31,17 @@ const USAGE = `Usage:
   pnpm media status --env <env>
   pnpm media verify [--base <url>]             check the site's media is served
   pnpm media local <folder>                    write into public/media (placeholders)
-<env> is local, staging or production.`;
+<env> is local, staging or production.
+
+Private sharing (--env production unless --env local; see docs/private-sharing.md):
+  pnpm media private plan <spec.json>          encode for review, no network
+  pnpm media private upload <spec.json> --approve <digest>
+  pnpm media private visibility <film/edition> unlisted|private
+  pnpm media private delete <film/edition> --confirm <film/edition>
+  pnpm media private status
+  pnpm media share create <film/edition> [--label <name>] [--expires 30d]
+  pnpm media share list
+  pnpm media share revoke <link-id>`;
 
 const fromRoot = (path) =>
   fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -62,6 +73,8 @@ export async function main(argv) {
       confirm: { type: 'string' },
       base: { type: 'string' },
       manifest: { type: 'string' },
+      label: { type: 'string' },
+      expires: { type: 'string' },
       out: { type: 'string' },
       delete: { type: 'boolean' }
     }
@@ -92,7 +105,9 @@ export async function main(argv) {
     }
   };
 
-  if (command === 'local') {
+  if (command === 'private' || command === 'share') {
+    await privateCommand(positionals, values, USAGE);
+  } else if (command === 'local') {
     console.log((await publish(needs(target, 'folder'))).join('\n'));
   } else if (command === 'plan') {
     await planned(needs(target, 'folder'), directory);
@@ -115,6 +130,7 @@ export async function main(argv) {
         );
       }
     }
+    if (env === 'production') await refuseRestricted(result.sources);
     const done = await withStore((store) => upload(store, result));
     record(result.assets);
     console.log(

@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { parseManifest } from '../../lib/media/validate.ts';
 import { derive, sha256 } from './publish.mjs';
+import { fileSha256 } from './private.mjs';
 
 export const INDEX_KEY = '_index/published.json';
 /** Stop before leaving R2's 10 GB free storage. */
@@ -87,9 +88,13 @@ export async function plan(draft, directory) {
     mkdirSync(dirname(join(directory, key)), { recursive: true });
     writeFileSync(join(directory, key), body);
   }
+  // Source hashes let `upload` refuse a restricted film.
+  const sources = await Promise.all(
+    draft.items.map((item) => fileSha256(item.path))
+  );
   writeFileSync(
     join(directory, 'plan.json'),
-    `${JSON.stringify({ assets }, null, 2)}\n`
+    `${JSON.stringify({ assets, sources }, null, 2)}\n`
   );
   return loadPlan(directory);
 }
@@ -101,7 +106,7 @@ export async function plan(draft, directory) {
 export function loadPlan(directory) {
   const path = join(directory, 'plan.json');
   if (!existsSync(path)) throw new Error('Nothing is planned; run plan first');
-  const { assets } = JSON.parse(readFileSync(path, 'utf8'));
+  const { assets, sources = [] } = JSON.parse(readFileSync(path, 'utf8'));
   parseManifest({ schemaVersion: 1, assets });
   const files = new Map();
   for (const asset of assets) {
@@ -116,7 +121,8 @@ export function loadPlan(directory) {
       files.set(key, { key, id: asset.id, body, type });
     }
   }
-  return { assets, files: [...files.values()], digest: digestOf(assets) };
+  const digest = digestOf(assets);
+  return { assets, sources, files: [...files.values()], digest };
 }
 
 export async function upload(store, { assets, files }, options = {}) {

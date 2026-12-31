@@ -333,11 +333,7 @@ export const projects: Project[] = [
       slug: 'homelab',
       note: 'LocalLens finds the footage. Homelab is how an AI assistant reaches it safely.'
     },
-    links: [],
-    film: {
-      id: 'puerto-rico-sunday-rain',
-      label: 'Watch the Puerto Rico film'
-    }
+    links: []
   },
   {
     slug: 'homelab',

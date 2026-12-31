@@ -12,6 +12,8 @@ const published =
 // card and published résumé.
 const siteAssets =
   /^public\/(projects\/[a-z0-9-]+\.webp|og\.png|Moeez-Sohail-Resume\.pdf)$/;
+// The private viewing page's generic link preview: it shows no film.
+const watchCard = 'workers/watch/public/assets/og.png';
 const textTypes =
   /\.(c?js|mjs|tsx?|jsx|json|jsonc|md|html|txt|ya?ml|xml|css|svg|vtt)$/i;
 const phoneNumber = /(\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-.]\d{4}\b/;
@@ -55,7 +57,8 @@ for (const file of files) {
     imageTypes.test(file) &&
     !placeholders.has(file) &&
     !published.test(file) &&
-    !siteAssets.test(file)
+    !siteAssets.test(file) &&
+    file !== watchCard
   )
     problems.push(`${file}: image that is not a listed placeholder`);
   if (statSync(file).size > maxBytes) problems.push(`${file}: over 2 MB`);

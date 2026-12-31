@@ -1,0 +1,5 @@
+{
+  "extends": "../media/tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["src"]
+}
