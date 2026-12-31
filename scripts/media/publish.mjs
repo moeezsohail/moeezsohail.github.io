@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  createReadStream,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -46,6 +47,13 @@ const FIELDS = [
 ];
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
+
+/** The same hash for a file too large to read at once. */
+export async function fileSha256(path) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest('hex');
+}
 
 /** Resolves a listed file, refusing anything but a plain file in the source. */
 function sourceFile(sourceDir, name) {

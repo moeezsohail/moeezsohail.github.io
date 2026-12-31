@@ -20,3 +20,7 @@ Browser tests expect the synthetic media: once real media is published, run
 Media: [docs/media.md](docs/media.md) covers publishing and local preview,
 [docs/media-deployment.md](docs/media-deployment.md) covers Cloudflare setup,
 costs and approvals. All media here is synthetic placeholder art.
+
+Private sharing lives in a separate private repository, `media-studio`. Before a
+production upload this repository asks its database, read only, which exports are
+private and refuses to publish them.

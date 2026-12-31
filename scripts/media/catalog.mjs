@@ -10,8 +10,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { parseManifest } from '../../lib/media/validate.ts';
-import { derive, sha256 } from './publish.mjs';
-import { fileSha256 } from './private.mjs';
+import { derive, fileSha256, sha256 } from './publish.mjs';
 
 export const INDEX_KEY = '_index/published.json';
 /** Stop before leaving R2's 10 GB free storage. */
